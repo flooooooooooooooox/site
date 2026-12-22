@@ -42,7 +42,7 @@ const STEPS: Step[] = [
     icon: Receipt,
     tag: "Étape 4",
     title: "Acompte, PV de réception, facture finale",
-    desc: "Les documents s'enchaînent et se rangent tout seuls, dans le format de la facture électronique. Les impayés sont relancés sans que vous écriviez un mot.",
+    desc: "Chaque document s'envoie tout seul au client, selon le mode de paiement choisi, puis se range au format de la facture électronique. Les impayés sont relancés sans que vous écriviez un mot.",
   },
   {
     icon: Landmark,
