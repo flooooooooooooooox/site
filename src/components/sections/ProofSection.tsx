@@ -144,7 +144,9 @@ function Counter({ target, suffix, trigger, index }: {
   useEffect(() => {
     const node = ref.current;
     if (!trigger || started.current || !node) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // Ecran tactile : les cartes sont empilees, le chiffre est deja lu quand la
+    // section se declenche. Le voir retomber a 0 passe pour un bug.
+    if (window.matchMedia("(prefers-reduced-motion: reduce), (max-width: 768px), (hover: none)").matches) return;
     started.current = true;
     node.textContent = `0${suffix}`;
 
@@ -484,7 +486,19 @@ export default function ProofSection() {
           .proof-efacture, .proof-field { align-items: flex-start; }
           .proof-field-arrow { display: none; }
         }
-        @media (hover: none) { .proof-card:hover { transform: none; } }
+        /* Telephone et tablette : la section depasse deux ecrans de haut. On
+           retire ce qui oblige a redessiner cette grande surface (lueurs,
+           ombres internes floues, texte en degrade, apparitions decalees). */
+        @media (max-width: 768px), (hover: none) {
+          .proof-sky { display: none; }
+          .proof-stage { box-shadow: inset 0 1px 0 rgba(255,255,255,0.95); }
+          .proof-value {
+            background: none; color: #1D3F9C; -webkit-text-fill-color: currentColor;
+          }
+          .proof-head, .proof-card, .proof-efacture, .proof-tile, .proof-field {
+            opacity: 1 !important; transform: none !important; transition: none;
+          }
+        }
         @media (prefers-reduced-motion: reduce) {
           .proof-card, .proof-tile, .proof-field { transition: none; }
           .proof-card:hover { transform: none; }
