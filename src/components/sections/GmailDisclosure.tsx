@@ -1,3 +1,5 @@
+import { GMAIL_USAGE } from "@/lib/gmail-usage";
+
 // Objectif de l'application — texte statique present dans le HTML des le chargement
 // (lisible par le scanner de validation OAuth Google). Il vivait dans le hero, ou il
 // parasitait l'entree de page : il est desormais en pied de page d'accueil, toujours
@@ -21,8 +23,7 @@ export default function GmailDisclosure() {
           <span aria-hidden>ℹ️</span> Comment Cirrion utilise Gmail
         </summary>
         <p style={{ marginTop: "0.6rem", color: "rgba(27,42,74,0.5)", fontSize: "0.8rem", lineHeight: 1.6 }}>
-          Cirrion est une application de gestion pour les artisans du bâtiment : elle crée vos devis et factures,
-          les envoie à vos clients par e-mail via votre compte Gmail, et automatise vos relances.
+          {GMAIL_USAGE}
         </p>
       </details>
     </section>

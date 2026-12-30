@@ -14,13 +14,13 @@ export default function Confidentialite() {
       <LegalPage
         badge="Confidentialité"
         title="Politique de confidentialité"
-        updated="18 juin 2026"
+        updated="30 décembre 2026"
         blocks={[
           {
             heading: "Notre engagement",
             body: [
               "Cirrion accorde une importance particulière à la protection de vos données personnelles, dans le respect du Règlement Général sur la Protection des Données (RGPD).",
-              "Vos données sont chiffrées à l'aide de plusieurs clés de cryptage et hébergées sur nos propres serveurs, en France.",
+              "Vos données sont hébergées sur nos propres serveurs, en France. Les échanges et les sauvegardes sont chiffrés.",
             ],
           },
           {
@@ -45,7 +45,7 @@ export default function Confidentialite() {
             heading: "Vos droits",
             body: [
               "Conformément au RGPD, vous disposez d'un droit d'accès, de rectification, d'effacement, de limitation et de portabilité de vos données.",
-              "Pour exercer ces droits, contactez-nous via le formulaire de réservation de démo accessible depuis le bouton « Réserver une démo » en haut de page.",
+              "Pour exercer ces droits, écrivez à contact@cirrion.eu.",
             ],
           },
           {

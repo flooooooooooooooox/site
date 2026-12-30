@@ -1,7 +1,7 @@
 "use client";
 import { motion } from "framer-motion";
 
-export type LegalBlock = { heading: string; body: string[] };
+export type LegalBlock = { id?: string; heading: string; body: string[] };
 
 export default function LegalPage({
   badge,
@@ -52,6 +52,8 @@ export default function LegalPage({
         {blocks.map((b, i) => (
           <motion.section
             key={b.heading}
+            id={b.id}
+            style={{ scrollMarginTop: "6rem" }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: "-60px" }}

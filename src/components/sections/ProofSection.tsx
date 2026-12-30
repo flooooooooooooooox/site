@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
+import { GMAIL_USAGE } from "@/lib/gmail-usage";
 
 /**
  * Chaque chiffre, et le partenaire qui le rend vrai.
@@ -295,10 +296,7 @@ export default function ProofSection() {
 
           <p className="proof-note">
             <LogoGmail />
-            <span>
-              Cirrion utilise votre compte Gmail pour envoyer automatiquement vos devis, factures et
-              e-mails professionnels à vos clients, en votre nom.
-            </span>
+            <span>{GMAIL_USAGE}</span>
           </p>
         </div>
       </div>

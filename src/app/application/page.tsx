@@ -1,6 +1,7 @@
 import { pageMetadata } from "@/lib/seo";
 import type { Metadata } from "next";
 import Link from "next/link";
+import { GMAIL_USAGE } from "@/lib/gmail-usage";
 
 export const metadata: Metadata = pageMetadata({
   title: "Cirrion — Application de gestion administrative et préparation comptable",
@@ -54,10 +55,12 @@ export default function ApplicationPage() {
         Utilisation de votre compte Google
       </h2>
       <p style={{ color: "rgba(var(--text-rgb),0.75)", fontSize: "1rem", lineHeight: 1.8, marginBottom: "1.5rem" }}>
-        Cirrion se connecte à votre compte Gmail uniquement pour envoyer, en votre nom, les documents
-        que vous créez dans l&apos;application (devis, factures, e-mails professionnels et relances).
-        Cirrion ne lit pas vos e-mails personnels et n&apos;utilise vos données que pour le fonctionnement
-        du service, conformément à notre politique de confidentialité.
+        {GMAIL_USAGE}
+      </p>
+      <p style={{ margin: "-0.7rem 0 1.5rem", lineHeight: 1.8 }}>
+        <Link href="/politique-de-confidentialite#donnees-google" style={{ color: "#2455D6", textDecoration: "underline" }}>
+          Comment Cirrion protège vos données Google
+        </Link>
       </p>
 
       <p style={{ margin: "1.5rem 0", lineHeight: 1.8 }}><Link href="/gestion-comptabilite" style={{ color: "#2455D6" }}>Comprendre la gestion et la comptabilité avec Cirrion</Link></p>
