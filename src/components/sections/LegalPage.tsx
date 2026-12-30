@@ -1,7 +1,40 @@
 "use client";
 import { motion } from "framer-motion";
 
-export type LegalBlock = { id?: string; heading: string; body: string[] };
+/** Un paragraphe, un sous-titre ou une liste a puces. */
+export type LegalItem = string | { sub: string } | { list: string[] };
+export type LegalBlock = { id?: string; lang?: string; heading: string; body: LegalItem[] };
+
+const LINK = /(https:\/\/[^\s)]+|[\w.-]+@[\w-]+\.\w+)/g;
+
+/** Rend cliquables les adresses web et e-mail ecrites dans le texte. */
+function withLinks(text: string) {
+  return text.split(LINK).map((part, i) =>
+    i % 2 === 0 ? part : (
+      <a
+        key={i}
+        href={part.startsWith("https://") ? part : `mailto:${part}`}
+        style={{ color: "#2455D6", textDecoration: "underline", overflowWrap: "anywhere" }}
+      >
+        {part}
+      </a>
+    )
+  );
+}
+
+const TEXT = { color: "rgba(var(--text-rgb),0.7)", fontSize: "1rem", lineHeight: 1.75 } as const;
+
+function Item({ item }: { item: LegalItem }) {
+  if (typeof item === "string") return <p style={TEXT}>{withLinks(item)}</p>;
+  if ("sub" in item) {
+    return <h3 style={{ fontWeight: 700, fontSize: "1rem", color: "var(--text)", marginTop: "0.6rem" }}>{item.sub}</h3>;
+  }
+  return (
+    <ul style={{ ...TEXT, listStyle: "disc", paddingLeft: "1.2rem", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+      {item.list.map((l) => <li key={l}>{withLinks(l)}</li>)}
+    </ul>
+  );
+}
 
 export default function LegalPage({
   badge,
@@ -53,6 +86,7 @@ export default function LegalPage({
           <motion.section
             key={b.heading}
             id={b.id}
+            lang={b.lang}
             style={{ scrollMarginTop: "6rem" }}
             initial={{ opacity: 0, y: 20 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -64,9 +98,7 @@ export default function LegalPage({
             </h2>
             <div style={{ display: "flex", flexDirection: "column", gap: "0.85rem" }}>
               {b.body.map((p, j) => (
-                <p key={j} style={{ color: "rgba(var(--text-rgb),0.7)", fontSize: "1rem", lineHeight: 1.75 }}>
-                  {p}
-                </p>
+                <Item key={j} item={p} />
               ))}
             </div>
           </motion.section>

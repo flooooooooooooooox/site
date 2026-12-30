@@ -59,7 +59,7 @@ export default function ApplicationPage() {
       </p>
       <p style={{ margin: "-0.7rem 0 1.5rem", lineHeight: 1.8 }}>
         <Link href="/politique-de-confidentialite#donnees-google" style={{ color: "#2455D6", textDecoration: "underline" }}>
-          Comment Cirrion protège vos données Google
+          Vos données Google en détail
         </Link>
       </p>
 

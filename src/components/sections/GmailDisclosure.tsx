@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { GMAIL_USAGE } from "@/lib/gmail-usage";
 
 // Objectif de l'application — texte statique present dans le HTML des le chargement
@@ -23,7 +24,8 @@ export default function GmailDisclosure() {
           <span aria-hidden>ℹ️</span> Comment Cirrion utilise Gmail
         </summary>
         <p style={{ marginTop: "0.6rem", color: "rgba(27,42,74,0.5)", fontSize: "0.8rem", lineHeight: 1.6 }}>
-          {GMAIL_USAGE}
+          {GMAIL_USAGE}<br />
+          <Link href="/politique-de-confidentialite#donnees-google" style={{ color: "#2455D6", textDecoration: "underline" }}>Vos données Google en détail</Link>
         </p>
       </details>
     </section>

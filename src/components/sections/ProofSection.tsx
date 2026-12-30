@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
+import Link from "next/link";
 import { motion } from "framer-motion";
 import { Sparkles } from "lucide-react";
 import { GMAIL_USAGE } from "@/lib/gmail-usage";
@@ -296,7 +297,10 @@ export default function ProofSection() {
 
           <p className="proof-note">
             <LogoGmail />
-            <span>{GMAIL_USAGE}</span>
+            <span>
+              {GMAIL_USAGE}<br />
+              <Link href="/politique-de-confidentialite#donnees-google" style={{ color: "#2455D6", textDecoration: "underline" }}>Vos données Google en détail</Link>
+            </span>
           </p>
         </div>
       </div>
