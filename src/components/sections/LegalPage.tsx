@@ -1,4 +1,5 @@
 "use client";
+import { useEffect } from "react";
 import { motion } from "framer-motion";
 
 /** Un paragraphe, un sous-titre ou une liste a puces. */
@@ -47,6 +48,16 @@ export default function LegalPage({
   updated: string;
   blocks: LegalBlock[];
 }) {
+  // Ouverture directe sur une ancre : le defilement doux du navigateur est
+  // parfois interrompu au chargement sur mobile. On y va sans animation.
+  useEffect(() => {
+    const id = window.location.hash.slice(1);
+    if (!id) return;
+    const go = () => document.getElementById(id)?.scrollIntoView({ behavior: "instant" });
+    const raf = requestAnimationFrame(go);
+    return () => cancelAnimationFrame(raf);
+  }, []);
+
   return (
     <div style={{ position: "relative", zIndex: 1, maxWidth: "48rem", margin: "0 auto", padding: "clamp(8rem,16vh,11rem) 6vw 6rem" }}>
       <motion.span
