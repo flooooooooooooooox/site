@@ -2,62 +2,19 @@
 import SectionTag from "@/components/ui/SectionTag";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
-import { Mic, PenLine, CalendarClock, Receipt, Landmark, TrendingUp, LucideIcon } from "lucide-react";
-import { STORY_FRAMES } from "@/components/ui/storyFrames";
-import { cloudBand, cloudRow } from "@/components/ui/cloudArt";
+import {
+  BellRing, CalendarClock, Camera, ChevronDown, FileText, Landmark, Mic, PenLine, PhoneIncoming, QrCode, Receipt,
+  ReceiptText, RefreshCw, TrendingUp, Truck, Wallet, type LucideIcon,
+} from "lucide-react";
+import { FRAMES } from "@/components/ui/storyFrames";
+import { METIERS } from "@/lib/bento-metiers";
+import { parcoursDe, type Vue } from "@/lib/parcours-metiers";
 
-// Rasterise une fois au chargement : au defilement il ne reste qu'une image de
-// fond a composer, jamais un filtre a recalculer.
-const BAND = cloudBand("light");
-const ROW = cloudRow();
-
-interface Step {
-  icon: LucideIcon;
-  tag: string;
-  title: string;
-  desc: string;
-}
-
-// La chaine complete, du devis dicte aux declarations : chaque etape est
-// declenchee par la precedente, le client n'intervient qu'a la premiere.
-const STEPS: Step[] = [
-  {
-    icon: Mic,
-    tag: "Étape 1",
-    title: "Le devis part de votre voix",
-    desc: "Un vocal sur WhatsApp entre deux clients, ou quelques touches sur l'application. Le devis se rédige avec vos prix et la bonne TVA sur chaque ligne.",
-  },
-  {
-    icon: PenLine,
-    tag: "Étape 2",
-    title: "Votre client signe sur son téléphone",
-    desc: "Il reçoit le devis par e-mail ou SMS et le signe du doigt, sans imprimante ni rendez-vous. La date et l'heure de signature sont gardées.",
-  },
-  {
-    icon: CalendarClock,
-    tag: "Étape 3",
-    title: "Le travail se planifie tout seul",
-    desc: "Vous donnez la date de début : le planning se remplit, vous placez vos équipes et le stock baisse tout seul.",
-  },
-  {
-    icon: Receipt,
-    tag: "Étape 4",
-    title: "Acompte, PV de réception, facture finale",
-    desc: "Chaque document s'envoie tout seul au client, selon le mode de paiement choisi, puis se range au format de la facture électronique. Les impayés sont relancés par SMS et par Gmail, sans que vous écriviez un mot.",
-  },
-  {
-    icon: Landmark,
-    tag: "Étape 5",
-    title: "TVA, charges et paie préparées",
-    desc: "La TVA est calculée au fil de l'eau, la déclaration est déjà remplie, et la paie et les charges se préparent à partir des heures pointées et de vos factures.",
-  },
-  {
-    icon: TrendingUp,
-    tag: "Étape 6",
-    title: "Tout est déclaré, vous encaissez",
-    desc: "La TVA part aux impôts, la déclaration de paie est déposée, et le bilan de fin d'année est signé par notre cabinet comptable partenaire. Plus de comptable à relancer : vous voyez votre argent en temps réel.",
-  },
-];
+const ICONS: Record<Vue, LucideIcon> = {
+  vocal: Mic, signature: PenLine, planning: CalendarClock, chantier: CalendarClock, factures: Receipt,
+  declarations: Landmark, depot: TrendingUp, pointage: QrCode, ticket: ReceiptText, achats: Truck, paie: FileText,
+  appel: PhoneIncoming, preuve: Camera, mensuel: RefreshCw, relance: BellRing, reste: Wallet,
+};
 
 /**
  * La chaine, montree plutot que racontee.
@@ -69,13 +26,15 @@ const STEPS: Step[] = [
  * qu'elle tourne.
  *
  * Cout : le fondu entre deux vues est une opacity sur un calque promu, les
- * etapes ne bougent qu'en transform, et la derive des nuages est tiree du
- * defilement au lieu de tourner en boucle. Rien ne s'anime a l'arret.
+ * etapes ne bougent qu'en transform. Rien ne s'anime a l'arret.
+ *
+ * Les etapes suivent le metier choisi dans le bento (voir parcours-metiers).
  *
  * Sur mobile il n'y a pas de panneau collant : chaque etape porte sa propre
  * vue, au-dessus de son texte.
  */
-export default function StorySection() {
+export default function StorySection({ metier, onMetier }: { metier: string; onMetier: (key: string) => void }) {
+  const { titre, sous, etapes, note } = parcoursDe(metier);
   const stageRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
 
@@ -85,63 +44,20 @@ export default function StorySection() {
   });
 
   useMotionValueEvent(scrollYProgress, "change", (v) => {
-    const i = Math.min(STEPS.length - 1, Math.max(0, Math.floor(v * STEPS.length)));
+    const i = Math.min(etapes.length - 1, Math.max(0, Math.floor(v * etapes.length)));
     setActive((prev) => (prev === i ? prev : i));
   });
 
-  // La traversee : les nuages du panneau derivent avec le defilement, ils ne
-  // tournent pas en boucle. Hors ecran, plus rien ne bouge.
-  const driftA = useTransform(scrollYProgress, [0, 1], ["-7%", "7%"]);
-  const driftB = useTransform(scrollYProgress, [0, 1], ["6%", "-6%"]);
   const lineHeight = useTransform(scrollYProgress, [0, 1], ["0%", "100%"]);
 
-  // Le fond monte avec la traversee : le ciel se charge de bleu au fil des
-  // etapes puis s'eclaircit a l'arrivee, et un halo suit la pile. Tout est
-  // tire du defilement, rien ne tourne en boucle.
-  const skyDepth = useTransform(scrollYProgress, [0, 0.45, 1], [0, 0.85, 0.35]);
-  const haloY = useTransform(scrollYProgress, [0, 1], ["18%", "-14%"]);
-  const haloScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.85, 1.12, 0.95]);
-  // Deux bandes de nuages a des vitesses differentes : c'est l'ecart entre les
-  // deux qui fait la profondeur. La bande proche grossit en plus de glisser,
-  // comme si on la traversait.
-  const farX = useTransform(scrollYProgress, [0, 1], ["-6%", "6%"]);
-  const farY = useTransform(scrollYProgress, [0, 1], ["10%", "-10%"]);
-  const nearX = useTransform(scrollYProgress, [0, 1], ["12%", "-14%"]);
-  const nearY = useTransform(scrollYProgress, [0, 1], ["-8%", "14%"]);
-  const nearScale = useTransform(scrollYProgress, [0, 1], [1, 1.24]);
-
   return (
-    <section
-      id="comment-ca-marche"
-      style={{ position: "relative", padding: "clamp(3.5rem,8vw,6rem) 0 clamp(2rem,5vw,4rem)" }}
-    >
-      {/* Le ciel de la section, pilote par le defilement */}
-      <div
-        className="story-ambience"
-        aria-hidden
-        style={{ ["--band" as string]: BAND, ["--row" as string]: ROW }}
-      >
-        <motion.div className="story-sky" style={{ opacity: skyDepth }} />
-        <motion.div
-          className="story-band story-band-far"
-          style={{ x: farX, y: farY }}
-        />
-        <motion.div className="story-halo" style={{ y: haloY, scale: haloScale }} />
-        <motion.div
-          className="story-band story-band-near"
-          style={{ x: nearX, y: nearY, scale: nearScale }}
-        />
-        {/* Ciel mobile : deux calques fixes, sans aucune transformation.
-            Les deux calques du dessus sont deplaces et agrandis par le
-            defilement ; etendus a toute la hauteur de la section, leurs bords
-            entrent dans l'ecran et la tuile s'arrete net — c'est ce qui
-            dessinait une ligne en travers de la page. Ceux-ci ne bougent pas,
-            donc ils n'ont pas de bord a montrer. */}
-        <span className="story-band story-band-mid story-band-mid-a" />
-        <span className="story-band story-band-mid story-band-mid-b" />
-      </div>
+    <section id="comment-ca-marche" className="story">
+      {/* Le bloc bleu nuit : un aplat, une lueur, le nuage du logo en points.
+          Il est peint a part, car un overflow sur la section casserait le
+          panneau collant. */}
+      <div className="story-bg" aria-hidden><span className="story-dots" /></div>
 
-      <div style={{ maxWidth: "1150px", margin: "0 auto", padding: "0 6vw", position: "relative", zIndex: 1 }}>
+      <div className="story-wrap">
 
         {/* Titre */}
         <motion.div
@@ -151,19 +67,16 @@ export default function StorySection() {
           transition={{ duration: 0.6 }}
           style={{ textAlign: "center", marginBottom: "clamp(2rem,5vw,3.5rem)" }}
         >
-          <SectionTag>Comment ça marche</SectionTag>
-          <h2 style={{
-            fontFamily: "var(--font-nunito)", fontWeight: 900,
-            fontSize: "clamp(1.9rem,4vw,2.8rem)", color: "var(--text)", lineHeight: 1.15,
-          }}>
-            Du devis dicté à la TVA déclarée
-          </h2>
-          <p style={{
-            color: "rgba(var(--text-rgb),0.58)", fontSize: "1rem",
-            maxWidth: "32rem", margin: "0.9rem auto 0", lineHeight: 1.55,
-          }}>
-            Vous n&apos;intervenez qu&apos;à la première étape. Le reste s&apos;enchaîne tout seul.
-          </p>
+          <SectionTag sombre>Comment ça marche</SectionTag>
+          <h2 className="story-h2">{titre}</h2>
+          <p className="story-sub">{sous}</p>
+          <label className="story-metier">
+            <span>Les étapes pour</span>
+            <i><select value={metier} onChange={(e) => onMetier(e.target.value)}>
+              {METIERS.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
+            </select>
+            <ChevronDown size={17} aria-hidden /></i>
+          </label>
         </motion.div>
 
         {/* Scene : les etapes a gauche, la vue qui change a droite */}
@@ -177,9 +90,9 @@ export default function StorySection() {
               <motion.div className="story-rail-fill" style={{ height: lineHeight }} />
             </div>
 
-            {STEPS.map((step, i) => {
-              const Icon = step.icon;
-              const Frame = STORY_FRAMES[i];
+            {etapes.map((step, i) => {
+              const Icon = ICONS[step.vue];
+              const Frame = FRAMES[step.vue];
               const on = i === active;
               return (
                 <div key={i} className={`story-step${on ? " is-on" : ""}`}>
@@ -188,7 +101,7 @@ export default function StorySection() {
                   <div className="story-step-body">
                     <span className="story-tag">
                       <Icon size={13} strokeWidth={2} aria-hidden />
-                      {step.tag}
+                      Étape {i + 1}
                     </span>
                     <h3 className="story-title">{step.title}</h3>
                     <p className="story-desc">{step.desc}</p>
@@ -201,20 +114,19 @@ export default function StorySection() {
                 </div>
               );
             })}
+            {note && <p className="story-note"><Mic size={17} aria-hidden />{note}</p>}
           </div>
 
           {/* Panneau colle : la pile change, le cadre reste */}
           <div className="story-panel-col">
             <div className="story-panel">
-              <motion.span className="story-cloud story-cloud-a" style={{ x: driftA }} aria-hidden />
-              <motion.span className="story-cloud story-cloud-b" style={{ x: driftB }} aria-hidden />
-
               {/* La pile : l'etape lue est devant et droite, les precedentes
                   reculent et s'inclinent derriere, la suivante attend en bas.
                   Quatre calques au plus restent composes — au-dela on ne voit
                   plus rien et chaque calque coute. */}
               <div className="story-deck">
-                {STORY_FRAMES.map((Frame, i) => {
+                {etapes.map((step, i) => {
+                  const Frame = FRAMES[step.vue];
                   const d = active - i;
                   const future = d < 0;
                   const visible = d >= 0 && d <= 2;
@@ -235,7 +147,7 @@ export default function StorySection() {
                         <span className="story-win-dot" />
                         <span className="story-win-dot" />
                         <span className="story-win-dot" />
-                        <span className="story-win-name">{STEPS[i].tag} — Cirrion</span>
+                        <span className="story-win-name">Étape {i + 1} — Cirrion</span>
                       </div>
                       <div className="story-win-body">
                         <Frame />
@@ -247,9 +159,9 @@ export default function StorySection() {
 
               <div className="story-panel-foot">
                 <span className="story-panel-count">
-                  {String(active + 1).padStart(2, "0")} <span>/ 06</span>
+                  {String(active + 1).padStart(2, "0")} <span>/ {String(etapes.length).padStart(2, "0")}</span>
                 </span>
-                <span className="story-panel-label">{STEPS[active].title}</span>
+                <span className="story-panel-label">{etapes[active].title}</span>
               </div>
             </div>
           </div>
@@ -257,57 +169,43 @@ export default function StorySection() {
       </div>
 
       <style>{`
-        /* --- Le ciel de la section --- */
-        .story-ambience {
-          position: absolute; inset: -6% 0 -4%;
-          pointer-events: none; z-index: 0; overflow: hidden;
+        .story { position: relative; padding: clamp(4rem,8vw,6.5rem) 0 clamp(3.5rem,7vw,5.5rem); margin: 1rem clamp(10px,2vw,28px) 0; scroll-margin-top: 4.5rem; }
+        .story-wrap { max-width: 1150px; margin: 0 auto; padding: 0 clamp(18px,4.5vw,4rem); position: relative; z-index: 1; }
+        .story-bg {
+          position: absolute; inset: 0; overflow: hidden; border-radius: clamp(22px,2.6vw,34px); pointer-events: none;
+          background:
+            radial-gradient(ellipse 70% 420px at 50% 0, rgba(74,124,240,0.42), rgba(74,124,240,0) 100%),
+            linear-gradient(180deg, #12275A 0%, #0E1F49 45%, #0B1938 100%);
         }
-        .story-sky {
-          position: absolute; inset: 0;
-          background: linear-gradient(180deg,
-            rgba(214,228,249,0) 0%,
-            rgba(168,199,243,0.68) 26%,
-            rgba(120,167,232,0.72) 52%,
-            rgba(170,201,244,0.42) 78%,
-            rgba(222,234,252,0) 100%);
-          /* Sur mobile ce voile est fige a 1 (voir plus bas) : c'est lui qui
-             donne aux nuages blancs de quoi se detacher. */
-          will-change: opacity;
+        /* Le nuage du logo, en trame de points, comme en haut de page. */
+        .story-dots {
+          position: absolute; right: -6%; top: 120px; width: min(980px, 92%); aspect-ratio: 421 / 287; opacity: .3;
+          background: radial-gradient(circle, #7DA2FF 1.25px, transparent 1.6px) 0 0 / 7px 7px;
+          -webkit-mask: url(/logo-cirrion.png) center / contain no-repeat;
+          mask: url(/logo-cirrion.png) center / contain no-repeat;
         }
-        /* Le halo suit la pile : c'est lui qui donne l'impression de traverser
-           une couche lumineuse plutot que de defiler devant un aplat. */
-        .story-halo {
-          position: absolute;
-          right: -4%; top: 22%;
-          width: 58%; aspect-ratio: 1;
-          border-radius: 50%;
-          background: radial-gradient(closest-side,
-            rgba(255,255,255,0.92) 0%,
-            rgba(214,231,252,0.5) 48%,
-            rgba(214,231,252,0) 100%);
-          will-change: transform;
+        .story-h2 {
+          font-family: var(--font-nunito); font-weight: 800; font-size: clamp(1.9rem,4vw,2.9rem);
+          color: #FFFFFF; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance;
         }
-        /* De vrais volumes nuageux, et non des taches floues : des disques
-           fondus remplis d'un degrade vertical, lumiere au-dessus et ombre
-           bleutee dessous. Le navigateur les rasterise une fois, puis il n'y a
-           plus qu'une image de fond a deplacer. */
-        .story-band {
-          position: absolute;
-          left: -18%; right: -18%;
-          background-image: var(--band);
-          background-size: 100% 100%;
-          background-repeat: no-repeat;
-          will-change: transform;
-          backface-visibility: hidden;
-          /* La bande est une boite : sans ce fondu, son bord bas tranche net
-             en travers de la page. Le masque est rasterise avec le calque, il
-             n'est pas recalcule au defilement. */
-          -webkit-mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 68%, transparent 100%);
-          mask-image: linear-gradient(180deg, transparent 0%, #000 20%, #000 68%, transparent 100%);
+        .story-sub { max-width: 34rem; margin: .9rem auto 0; color: #C3D1F0; font-size: 1.02rem; line-height: 1.55; text-wrap: balance; }
+        .story-metier {
+          position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .6rem; margin-top: 1.4rem;
+          color: #C3D1F0; font-size: .94rem;
         }
-        .story-band-far { top: 0; height: 46%; opacity: .42; }
-        .story-band-mid { display: none; }
-        .story-band-near { bottom: -10%; height: 58%; opacity: .78; transform-origin: 50% 100%; }
+        /* 16px au moins : en dessous, l'iPhone zoome au toucher. */
+        .story-metier select {
+          appearance: none; -webkit-appearance: none; cursor: pointer; min-height: 44px; max-width: 13.5rem;
+          padding: 0 2.5rem 0 1.1rem; border-radius: 999px; border: 1px solid rgba(143,176,255,0.45);
+          background: rgba(143,176,255,0.14); color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600;
+          text-overflow: ellipsis;
+        }
+        .story-metier select:hover { border-color: #8FB0FF; }
+        .story-metier select:focus-visible { outline: 3px solid rgba(143,176,255,0.6); outline-offset: 2px; }
+        .story-metier option { color: #1B2A4A; background: #FFFFFF; }
+        .story-metier span { white-space: nowrap; }
+        .story-metier i { position: relative; display: inline-flex; align-items: center; font-style: normal; }
+        .story-metier svg { position: absolute; right: .95rem; color: #FFFFFF; pointer-events: none; }
 
         .story-stage {
           display: grid;
@@ -321,36 +219,36 @@ export default function StorySection() {
         /* --- Les etapes --- */
         .story-steps { position: relative; padding-left: 2.6rem; }
         .story-rail { position: absolute; left: 13px; top: 18px; bottom: 18px; width: 2px; }
-        .story-rail-track { position: absolute; inset: 0; background: rgba(36,85,214,0.14); border-radius: 2px; }
+        .story-rail-track { position: absolute; inset: 0; background: rgba(143,176,255,0.22); border-radius: 2px; }
         .story-rail-fill {
           position: absolute; left: 0; top: 0; width: 100%;
-          background: linear-gradient(180deg, #2455D6, #6C7CFF);
+          background: #8FB0FF;
           border-radius: 2px;
         }
 
         .story-step { position: relative; padding: 1.1rem 0 2.6rem; }
-        .story-step:last-child { padding-bottom: 0; }
+        .story-step:last-of-type { padding-bottom: 0; }
 
         .story-dot {
           position: absolute; left: -2.6rem; top: 1.25rem;
           width: 28px; height: 28px; border-radius: 50%;
           display: flex; align-items: center; justify-content: center;
           font-size: .78rem; font-weight: 800; font-family: var(--font-nunito);
-          color: rgba(27,42,74,0.4);
-          background: #EEF3FD;
-          border: 2px solid rgba(36,85,214,0.18);
+          color: #B9C9EE;
+          background: #1A3069;
+          border: 2px solid rgba(143,176,255,0.3);
           transition: background .35s ease, color .35s ease, border-color .35s ease, transform .35s cubic-bezier(.2,.7,.3,1);
           will-change: transform;
         }
         .story-step.is-on .story-dot {
-          background: #2455D6; color: #FFFFFF;
-          border-color: rgba(36,85,214,0.3);
+          background: #FFFFFF; color: #1B45B4;
+          border-color: #8FB0FF;
           transform: scale(1.14);
         }
 
         /* Les etapes non lues s'effacent : une seule chose a lire a la fois. */
         .story-step-body {
-          opacity: .38;
+          opacity: .5;
           transform: translateX(-4px);
           transition: opacity .4s ease, transform .4s cubic-bezier(.2,.7,.3,1);
           will-change: opacity, transform;
@@ -360,17 +258,23 @@ export default function StorySection() {
         .story-tag {
           display: inline-flex; align-items: center; gap: .4rem;
           font-size: .72rem; font-weight: 700; letter-spacing: .09em; text-transform: uppercase;
-          color: rgba(36,85,214,0.8);
-          background: rgba(36,85,214,0.07);
-          border: 1px solid rgba(36,85,214,0.16);
+          color: #BFD1FF;
+          background: rgba(143,176,255,0.13);
+          border: 1px solid rgba(143,176,255,0.28);
           border-radius: 100px; padding: .22rem .7rem; margin-bottom: .65rem;
         }
         .story-title {
           font-family: var(--font-nunito); font-weight: 800;
-          font-size: clamp(1.1rem, 2.2vw, 1.3rem); color: var(--text);
+          font-size: clamp(1.15rem, 2.2vw, 1.35rem); color: #FFFFFF;
           line-height: 1.3; margin-bottom: .5rem;
         }
-        .story-desc { color: rgba(var(--text-rgb),0.6); font-size: .93rem; line-height: 1.65; }
+        .story-desc { color: #C3D1F0; font-size: .97rem; line-height: 1.65; }
+        .story-note {
+          display: flex; align-items: flex-start; gap: .65rem; margin: 1.8rem 0 0; padding: .95rem 1.1rem;
+          border-radius: 14px; border: 1px solid rgba(143,176,255,0.28); background: rgba(143,176,255,0.1);
+          color: #E4ECFF; font-size: .94rem; line-height: 1.5;
+        }
+        .story-note svg { flex-shrink: 0; margin-top: .15rem; color: #8FB0FF; }
 
         /* --- Le panneau colle --- */
         /* Le collant porte sur le panneau, pas sur la colonne : une colonne
@@ -389,16 +293,6 @@ export default function StorySection() {
           flex-direction: column;
           justify-content: center;
         }
-
-        /* Deux voiles nuageux tires du defilement : la traversee, sans boucle. */
-        .story-cloud {
-          position: absolute; border-radius: 50%; pointer-events: none;
-          background: radial-gradient(closest-side, rgba(255,255,255,0.95), rgba(255,255,255,0));
-          will-change: transform;
-        }
-        .story-cloud-a { width: 88%; aspect-ratio: 1; left: -18%; top: -6%; z-index: 0; }
-        .story-cloud-b { width: 72%; aspect-ratio: 1; right: -16%; bottom: 2%; z-index: 0;
-          background: radial-gradient(closest-side, rgba(36,85,214,0.14), rgba(36,85,214,0)); }
 
         /* --- La pile en perspective --- */
         .story-deck {
@@ -421,7 +315,7 @@ export default function StorySection() {
           overflow: hidden;
           background: #FFFFFF;
           border: 1px solid rgba(27,42,74,0.1);
-          box-shadow: 0 30px 60px -28px rgba(27,42,74,0.4);
+          box-shadow: 0 30px 60px -24px rgba(3,10,30,0.7);
           transform-origin: 50% 100%;
           transition: transform .62s cubic-bezier(.22,.68,.26,1), opacity .45s ease;
           will-change: transform, opacity;
@@ -455,57 +349,23 @@ export default function StorySection() {
           position: relative; z-index: 20;
           display: flex; align-items: baseline; gap: .7rem;
           margin-top: 1.6rem; padding-top: .9rem;
-          border-top: 1px solid rgba(36,85,214,0.14);
+          border-top: 1px solid rgba(143,176,255,0.25);
         }
         .story-panel-count {
           font-family: var(--font-nunito); font-weight: 900; font-size: 1.1rem;
-          color: #2455D6; letter-spacing: -.02em;
+          color: #FFFFFF; letter-spacing: -.02em;
         }
-        .story-panel-count span { color: rgba(27,42,74,0.3); font-size: .8rem; font-weight: 700; }
+        .story-panel-count span { color: #9FB4E4; font-size: .8rem; font-weight: 700; }
         .story-panel-label {
-          color: rgba(var(--text-rgb),0.55); font-size: .84rem; font-weight: 600;
+          color: #C3D1F0; font-size: .88rem; font-weight: 600;
           overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
         }
 
         /* La vue inline n'existe que sur mobile. */
         .story-frame-inline { display: none; }
 
-        /* Sur un ecran etroit, une bande haute de 46% de la section devient
-           etroite et longue : les volumes s'etirent en trainees verticales.
-           On la raccourcit en pixels et on la fait deborder en largeur, comme
-           le bandeau d'appel a l'action — c'est une bande courte et large qui
-           garde des nuages ronds. */
         @media (max-width: 900px) {
-          /* Un ciel continu plutot que deux bandes aux extremites : sur un
-             telephone la section fait plusieurs milliers de pixels, et une
-             bande posee en haut ne se voit plus des le deuxieme ecran.
-             Deux couches qui se repetent a des hauteurs differentes — 230 et
-             310 px — ne se realignent qu'au bout de 7 000 px : le motif ne se
-             lit jamais. */
-          /* Une bande en entrant dans la section, une en sortant, et rien
-             entre les deux : c'est la recette du bandeau d'appel a l'action,
-             la seule qui tienne sur un telephone. Un motif repete sur des
-             milliers de pixels fait un papier peint, pas un ciel.
-             Ce sont les calques fixes qui les portent : les deux autres sont
-             deplaces par le defilement et montreraient leur bord. */
-          .story-band-far, .story-band-near { display: none; }
-          .story-band-mid {
-            display: block;
-            background-repeat: no-repeat;
-          }
-          /* Hauteurs calees sur le rapport de forme du dessin a cette largeur :
-             une bande plus plate ecraserait les volumes. */
-          .story-band-mid-a {
-            top: 0; height: 320px;
-            background-size: 150% 100%; background-position: 0% 0%;
-            opacity: .85;
-          }
-          .story-band-mid-b {
-            top: auto; bottom: 0; height: 265px;
-            background-size: 125% 100%; background-position: 100% 0%;
-            opacity: .7;
-          }
-
+          .story-dots { right: auto; left: 50%; top: 60px; width: 150%; transform: translateX(-50%); opacity: .22; }
           .story-stage { grid-template-columns: 1fr; }
           .story-panel-col { display: none; }
           .story-steps { padding-left: 2.3rem; }

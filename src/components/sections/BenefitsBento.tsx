@@ -49,8 +49,7 @@ function Head({ Icon, title, children }: { Icon: LucideIcon; title: string; chil
   );
 }
 
-export default function BenefitsBento() {
-  const [key, setKey] = useState(METIERS[0].key);
+export default function BenefitsBento({ metier: key, onMetier: setKey }: { metier: string; onMetier: (key: string) => void }) {
   const [query, setQuery] = useState("");
   const [all, setAll] = useState(false);
   const t = METIERS.find((m) => m.key === key) ?? METIERS[0];
@@ -271,7 +270,6 @@ export default function BenefitsBento() {
       </div>
 
       <style>{`
-        /* Au-dessus des nuages de la section suivante, qui debordent vers le haut. */
         .bf { position: relative; z-index: 2; padding: clamp(3rem,7vw,5.5rem) 0 clamp(2rem,5vw,3.5rem); scroll-margin-top: 4rem; }
         .bf-wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px,4vw,3rem); }
         .bf-head { text-align: center; margin-bottom: clamp(1.6rem,3.5vw,2.4rem); }
