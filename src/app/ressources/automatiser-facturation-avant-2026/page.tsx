@@ -196,7 +196,7 @@ export default function AutomatiserFacturation() {
           {
             type: "p",
             content:
-              "À la sortie, une plateforme agréée par l'administration. Avec la réforme, une facture à une entreprise ne s'envoie plus par e-mail : elle passe par une plateforme agréée qui la dépose chez votre client, dans le bon format. Chez Cirrion, cette transmission passe par B2Brouter, et la facture est faite directement au format de la facture électronique — c'est-à-dire un PDF que vous lisez normalement, avec les informations rangées à l'intérieur.",
+              "À la sortie, une plateforme agréée par l'administration. Avec la réforme, une facture à une entreprise ne s'envoie plus par e-mail : elle passe par une plateforme agréée qui la dépose chez votre client, dans le bon format. Chez Cirrion, cette transmission passe par Super PDP, et la facture est faite directement au format de la facture électronique — c'est-à-dire un PDF que vous lisez normalement, avec les informations rangées à l'intérieur.",
           },
           {
             type: "p",

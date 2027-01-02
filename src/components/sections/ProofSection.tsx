@@ -50,15 +50,6 @@ const LogoBridge = () => (
   </svg>
 );
 
-/** B2Brouter : un document et sa coche de validation, pas le logo officiel. */
-const LogoB2Brouter = () => (
-  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
-    <path d="M6 2.5h8l4 4V20a1.5 1.5 0 01-1.5 1.5h-10A1.5 1.5 0 015 20V4a1.5 1.5 0 011-1.5z" fill="#fff" stroke="#16A34A" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="M14 2.5v4h4" stroke="#16A34A" strokeWidth="1.5" strokeLinejoin="round" />
-    <path d="M8.5 14l2.2 2.2L15.5 11.5" stroke="#16A34A" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-  </svg>
-);
-
 /** Pas le logo officiel : une clementine, pour reconnaitre le cabinet d'un coup d'oeil. */
 const LogoClementine = () => (
   <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden>
@@ -89,8 +80,7 @@ const LogoSuperPdp = () => (
 const PARTENAIRES = [
   { Logo: LogoClementine, nom: "Clementine", role: "Signe votre bilan" },
   { Logo: LogoOpenPaye, nom: "OpenPaye", role: "Édite vos fiches de paie" },
-  { Logo: LogoSuperPdp, nom: "Super PDP", role: "Plateforme agréée (PA)" },
-  { Logo: LogoB2Brouter, nom: "B2Brouter", role: "Factures électroniques" },
+  { Logo: LogoSuperPdp, nom: "Super PDP", role: "Factures électroniques (PA)" },
   { Logo: LogoBridge, nom: "Bridge", role: "Relie votre banque" },
   { Logo: LogoWhatsApp, nom: "WhatsApp", role: "Reçoit vocaux et photos" },
   { Logo: LogoGmail, nom: "Gmail", role: "Envoie en votre nom" },

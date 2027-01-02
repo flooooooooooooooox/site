@@ -180,7 +180,7 @@ export default function PourquoiCirrion() {
               "Devis et factures — depuis WhatsApp par vocal, ou depuis l'application avec vos modèles de devis",
               "Signature électronique à valeur légale, pour ne plus courir après un devis signé",
               "Relances automatiques des devis sans réponse et des factures impayées",
-              "Facture électronique prête pour 2026, via B2Brouter (plateforme agréée par l'administration)",
+              "Facture électronique prête pour 2026, via Super PDP (plateforme agréée par l'administration)",
               "Paiements rapprochés de votre banque, automatiquement via Bridge (connexion bancaire sécurisée)",
               "Suivi de chantier, planning et heures des salariés",
               "Espace client, pour que le client suive son dossier sans appeler",
