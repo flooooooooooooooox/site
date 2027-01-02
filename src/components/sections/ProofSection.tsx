@@ -1,4 +1,5 @@
 "use client";
+import SectionTag from "@/components/ui/SectionTag";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { motion } from "framer-motion";
@@ -206,7 +207,7 @@ export default function ProofSection() {
             transition={{ duration: 0.6 }}
             className="proof-head"
           >
-            <span className="proof-eyebrow">Nos partenaires</span>
+            <SectionTag>Nos partenaires</SectionTag>
             <h2 className="proof-title">
               Chaque promesse a <span className="proof-title-accent">quelqu&apos;un derrière</span>
             </h2>
@@ -351,12 +352,6 @@ export default function ProofSection() {
         }
 
         .proof-head { text-align: center; margin-bottom: clamp(1.8rem, 4vw, 2.6rem); }
-        .proof-eyebrow {
-          display: inline-block; padding: 6px 20px; border-radius: 999px;
-          border: 1px solid rgba(36,85,214,0.25); background: rgba(36,85,214,0.07);
-          color: #2455D6; font-size: .76rem; font-weight: 600; letter-spacing: .12em;
-          text-transform: uppercase; margin-bottom: 1rem;
-        }
         .proof-title {
           font-family: var(--font-nunito); font-weight: 800;
           font-size: clamp(1.7rem, 3.6vw, 2.6rem); line-height: 1.15; letter-spacing: -0.02em;

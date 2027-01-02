@@ -1,4 +1,5 @@
 "use client";
+import SectionTag from "@/components/ui/SectionTag";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 import { Mic, PenLine, CalendarClock, Receipt, Landmark, TrendingUp, LucideIcon } from "lucide-react";
@@ -18,13 +19,13 @@ interface Step {
 }
 
 // La chaine complete, du devis dicte aux declarations : chaque etape est
-// declenchee par la precedente, l'artisan n'intervient qu'a la premiere.
+// declenchee par la precedente, le client n'intervient qu'a la premiere.
 const STEPS: Step[] = [
   {
     icon: Mic,
     tag: "Étape 1",
     title: "Le devis part de votre voix",
-    desc: "Un vocal sur WhatsApp depuis le camion, ou quelques touches sur l'application. Le devis se rédige avec vos prix et la bonne TVA sur chaque ligne.",
+    desc: "Un vocal sur WhatsApp entre deux clients, ou quelques touches sur l'application. Le devis se rédige avec vos prix et la bonne TVA sur chaque ligne.",
   },
   {
     icon: PenLine,
@@ -35,8 +36,8 @@ const STEPS: Step[] = [
   {
     icon: CalendarClock,
     tag: "Étape 3",
-    title: "Le chantier se planifie tout seul",
-    desc: "Vous donnez la date de début : le planning se remplit, vous placez vos gars sur le chantier et le stock baisse tout seul.",
+    title: "Le travail se planifie tout seul",
+    desc: "Vous donnez la date de début : le planning se remplit, vous placez vos équipes et le stock baisse tout seul.",
   },
   {
     icon: Receipt,
@@ -150,14 +151,7 @@ export default function StorySection() {
           transition={{ duration: 0.6 }}
           style={{ textAlign: "center", marginBottom: "clamp(2rem,5vw,3.5rem)" }}
         >
-          <span style={{
-            display: "inline-block", padding: "6px 20px", borderRadius: "999px",
-            border: "1px solid rgba(36,85,214,0.25)", background: "rgba(36,85,214,0.07)",
-            color: "#2455D6", fontSize: ".78rem", fontWeight: 600, letterSpacing: ".1em",
-            textTransform: "uppercase", marginBottom: "1.2rem",
-          }}>
-            Comment ça marche
-          </span>
+          <SectionTag>Comment ça marche</SectionTag>
           <h2 style={{
             fontFamily: "var(--font-nunito)", fontWeight: 900,
             fontSize: "clamp(1.9rem,4vw,2.8rem)", color: "var(--text)", lineHeight: 1.15,

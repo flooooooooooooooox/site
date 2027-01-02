@@ -1,4 +1,5 @@
 "use client";
+import SectionTag from "@/components/ui/SectionTag";
 import Link from "next/link";
 import { motion } from "framer-motion";
 import { CheckCircle } from "lucide-react";
@@ -36,25 +37,13 @@ export default function Pricing() {
           transition={{ duration: 0.6 }}
           style={{ textAlign: "center", marginBottom: "2.5rem" }}
         >
-          <span style={{
-            display: "inline-block", padding: "6px 20px", borderRadius: "999px",
-            border: "1px solid rgba(36,85,214,0.25)", background: "rgba(36,85,214,0.07)",
-            color: "#2455D6", fontSize: ".78rem", fontWeight: 600, letterSpacing: ".1em",
-            textTransform: "uppercase", marginBottom: "1.2rem",
-          }}>
-            Tarifs
-          </span>
+          <SectionTag>Tarifs</SectionTag>
           <h2 style={{
             fontFamily: "var(--font-nunito)", fontWeight: 900,
             fontSize: "clamp(2rem,4vw,3rem)", color: "var(--text)", lineHeight: 1.1,
           }}>
             Une seule offre,{" "}
-            <span className="hero-gradient-word" style={{
-              background: "linear-gradient(100deg, #2455D6 0%, #6C7CFF 35%, #2455D6 70%)",
-              backgroundSize: "240% auto", WebkitBackgroundClip: "text", backgroundClip: "text",
-              WebkitTextFillColor: "transparent", color: "transparent",
-              animation: "pricingGradientMove 6s ease-in-out infinite",
-            }}>tout est dedans</span>
+            <span style={{ color: "#2455D6" }}>tout est dedans</span>
           </h2>
           <p style={{
             color: "rgba(var(--text-rgb),0.6)", fontSize: "1rem",
@@ -193,7 +182,7 @@ export default function Pricing() {
           </span>
           <span style={{ color: "var(--text)", fontWeight: 700, fontSize: "0.95rem" }}>
             Conditions préférentielles pour les{" "}
-            <span style={{ color: "#2455D6", fontWeight: 900 }}>10 premiers artisans</span>
+            <span style={{ color: "#2455D6", fontWeight: 900 }}>10 premières entreprises</span>
           </span>
         </motion.div>
 

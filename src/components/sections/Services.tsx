@@ -1,4 +1,5 @@
 "use client";
+import SectionTag from "@/components/ui/SectionTag";
 import { useState } from "react";
 import { motion } from "framer-motion";
 import {
@@ -89,10 +90,10 @@ const TILES: Tile[] = [
     c: 2, hero: true,
     items: [
       "Vos salariés pointent avec un QR code ou un code à 8 chiffres, sur chaque site",
-      "Le pointage ne passe que s'ils sont bien sur le lieu du chantier",
+      "Le pointage ne passe que s'ils sont bien sur le lieu de travail",
       "Photos prises sur place obligatoires : impossible d'envoyer une ancienne photo",
       "Impossible de clôturer tant que le travail n'est pas terminé",
-      "Liste des tâches à faire, adaptée à chaque chantier",
+      "Liste des tâches à faire, adaptée à chaque prestation",
       "Chrono par tâche, lancé par le salarié",
       "Temps comparés d'un salarié à l'autre",
       "La photo coche la tâche, le salarié n'a qu'à valider",
@@ -101,24 +102,24 @@ const TILES: Tile[] = [
       "Vous êtes prévenu si un salarié est en retard ou n'a pas commencé",
       "Le client suit l'avancement et voit les photos, sans vous appeler",
       "Compte rendu d'intervention à consulter ou à télécharger",
-      "Vos sous-traitants ne voient que leurs chantiers",
+      "Vos sous-traitants ne voient que leurs interventions",
       "Contrat de travail signé sur téléphone par le salarié",
       "Avenants et attestations signés de la même façon, et classés",
     ],
   },
   {
     icon: Monitor,
-    title: "Chantiers, équipes et heures",
-    lead: "Chantiers, équipes et heures : tout suivi sur un seul écran.",
+    title: "Travail, équipes et heures",
+    lead: "Travail, équipes et heures : tout suivi sur un seul écran.",
     items: [
-      "Un seul écran : devis, factures, chantiers, planning",
-      "Plusieurs chantiers suivis en même temps",
+      "Un seul écran : devis, factures, interventions, planning",
+      "Plusieurs interventions suivies en même temps",
       "Équipes et plannings à jour en temps réel",
       "Heures des salariés : pointage et feuilles d'heures",
-      "Suivi des heures par salarié et par chantier",
+      "Suivi des heures par salarié et par client",
       "Heures supplémentaires calculées et récapitulatif de fin de mois",
       "Autant d'utilisateurs que vous voulez",
-      "Photos de fin de chantier envoyées par WhatsApp, rangées au bon endroit",
+      "Photos de fin d'intervention envoyées par WhatsApp, rangées au bon endroit",
       "Fiche de chaque client avec tout son historique",
       "Tableau de bord : dépenses et chiffre d'affaires mois par mois",
     ],
@@ -130,11 +131,11 @@ const TILES: Tile[] = [
     items: [
       "Devis non signé ? Relances automatiques à 3, 7 et 14 jours",
       "Facture impayée ? Relancée toute seule",
-      "Rappel de la garantie un an après la fin du chantier",
+      "Rappel de la garantie un an après la fin des travaux",
       "Vous êtes prévenu dès qu'un devis est signé",
       "Relances aussi pour les avenants et avoirs à signer",
-      "Un souci sur un chantier : un vocal de 30 secondes, et l'e-mail part",
-      "Point de la semaine : chiffre d'affaires, chantiers, devis signés",
+      "Un souci sur place : un vocal de 30 secondes, et l'e-mail part",
+      "Point de la semaine : chiffre d'affaires, interventions, devis signés",
       "Factures envoyées à la bonne date, sans y penser",
     ],
   },
@@ -159,18 +160,18 @@ const TILES: Tile[] = [
       "Une secrétaire virtuelle sur WhatsApp et au téléphone, jour et nuit",
       "Elle trie les demandes : urgence, devis, simple question",
       "Les rendez-vous se placent seuls dans votre agenda",
-      "Les créneaux tiennent compte des distances entre chantiers",
+      "Les créneaux tiennent compte des distances entre deux clients",
       "Elle vous passe la main quand c'est important",
     ],
   },
   {
     icon: Mic,
     title: "Vous parlez, il rédige",
-    lead: "Vous dictez, l'IA écrit. Vos mains restent sur le chantier.",
+    lead: "Vous dictez, l'IA écrit. Vous restez à votre travail.",
     items: [
       "Vous parlez, c'est écrit, tout de suite",
       "E-mail professionnel rédigé à partir d'un vocal de 30 secondes",
-      "Rapport de chantier envoyé par e-mail au client",
+      "Rapport d'intervention envoyé par e-mail au client",
     ],
   },
   {
@@ -189,12 +190,12 @@ const TILES: Tile[] = [
   {
     icon: TrendingUp,
     title: "Rentabilité & Stock",
-    lead: "Ce que chaque chantier vous rapporte vraiment.",
+    lead: "Ce que chaque prestation vous rapporte vraiment.",
     items: [
-      "Combien chaque chantier vous rapporte vraiment, en temps réel",
-      "Matériaux et main-d'œuvre rattachés à chaque chantier",
+      "Combien chaque prestation vous rapporte vraiment, en temps réel",
+      "Matériaux et main-d'œuvre rattachés à chaque prestation",
       "Stock tenu à jour tout seul",
-      "Le stock baisse à chaque chantier",
+      "Le stock baisse à chaque prestation",
       "Alerte quand il faut recommander",
       "Tableau de bord : dépenses et chiffre d'affaires mois par mois",
     ],
@@ -209,28 +210,28 @@ const TILES: Tile[] = [
       "Un changement vaut pour l'avenir : les anciens documents ne bougent pas",
       "SIREN, numéro de TVA, IBAN et mentions légales",
       "Les mentions obligatoires sont ajoutées à tous vos documents",
-      "Une seule recherche pour retrouver clients, devis, factures et chantiers",
+      "Une seule recherche pour retrouver clients, devis, factures et interventions",
     ],
   },
   {
     icon: GraduationCap,
     title: "Cours & Formation",
-    lead: "Vos équipes se forment seules, depuis le chantier.",
+    lead: "Vos équipes se forment seules, depuis leur téléphone.",
     items: [
       "Vos propres cours pour vos équipes",
       "Un tutoriel attaché à chaque tâche",
       "Vidéos YouTube ou vos propres vidéos",
       "Images, photos d'exemple et cours écrits",
       "Vous déposez les contenus, vos équipes les consultent",
-      "Accessibles aux salariés et aux sous-traitants depuis le chantier",
+      "Accessibles aux salariés et aux sous-traitants depuis leur téléphone",
     ],
   },
   {
     icon: Star,
     title: "Avis & Réputation",
-    lead: "Vos meilleurs chantiers deviennent des avis 5 étoiles.",
+    lead: "Vos clients contents deviennent des avis 5 étoiles.",
     items: [
-      "Demande d'avis Google envoyée toute seule en fin de chantier",
+      "Demande d'avis Google envoyée toute seule en fin de prestation",
       "Un e-mail soigné qui aide aussi à se faire payer",
     ],
   },
@@ -284,14 +285,7 @@ export default function Services() {
           transition={{ duration: 0.6 }}
           style={{ textAlign: "center", marginBottom: "clamp(2rem,5vw,3rem)" }}
         >
-          <span style={{
-            display: "inline-block", padding: "6px 20px", borderRadius: "999px",
-            border: "1px solid rgba(36,85,214,0.25)", background: "rgba(36,85,214,0.07)",
-            color: "#2455D6", fontSize: ".78rem", fontWeight: 600, letterSpacing: ".1em",
-            textTransform: "uppercase", marginBottom: "1.2rem",
-          }}>
-            Fonctionnalités
-          </span>
+          <SectionTag>Fonctionnalités</SectionTag>
           <h2 style={{
             fontFamily: "var(--font-nunito)", fontWeight: 900,
             fontSize: "clamp(1.9rem,4vw,2.8rem)", color: "var(--text)", lineHeight: 1.18,
@@ -303,7 +297,7 @@ export default function Services() {
             color: "rgba(var(--text-rgb),0.58)", fontSize: "1rem",
             maxWidth: "34rem", margin: "0.9rem auto 0", lineHeight: 1.55,
           }}>
-            Trois promesses qu&apos;aucun logiciel du bâtiment ne tient, et{" "}
+            Trois promesses tenues de bout en bout, et{" "}
             {TILES.length} rubriques derrière — {TOTAL}&nbsp;fonctions en tout.
           </p>
         </motion.div>
@@ -367,7 +361,7 @@ export default function Services() {
           aria-expanded={showAll}
         >
           <span>
-            {REST.length} autres rubriques — chantiers, relances, Copilote, trésorerie,
+            {REST.length} autres rubriques — interventions, relances, Copilote, trésorerie,
             rentabilité, formation…
           </span>
           <span className="bento-reveal-cta">{showAll ? "Masquer" : "Tout afficher"}</span>

@@ -1,4 +1,5 @@
 "use client";
+import SectionTag from "@/components/ui/SectionTag";
 import { useState } from "react";
 import {
   BedDouble, Bell, BrickWall, Briefcase, Calculator, CalendarDays, Camera, Car, Check, ChefHat, Croissant,
@@ -215,7 +216,7 @@ export default function BenefitsBento() {
     <section id="avantages" className="bf">
       <div className="bf-wrap">
         <div className="bf-head">
-          <span className="bf-eyebrow">Ce que vous y gagnez</span>
+          <SectionTag>Ce que vous y gagnez</SectionTag>
           <h2 className="bf-h2">Moins de paperasse, <span>plus de temps pour votre métier</span></h2>
           <p className="bf-sub">Choisissez votre métier : vos problèmes de tous les jours, et ce que Cirrion y change.</p>
           <form
@@ -274,11 +275,6 @@ export default function BenefitsBento() {
         .bf { position: relative; z-index: 2; padding: clamp(3rem,7vw,5.5rem) 0 clamp(2rem,5vw,3.5rem); scroll-margin-top: 4rem; }
         .bf-wrap { max-width: 1180px; margin: 0 auto; padding: 0 clamp(16px,4vw,3rem); }
         .bf-head { text-align: center; margin-bottom: clamp(1.6rem,3.5vw,2.4rem); }
-        .bf-eyebrow {
-          display: inline-block; padding: 6px 20px; border-radius: 999px; margin-bottom: 1.1rem;
-          border: 1px solid rgba(36,85,214,0.25); background: rgba(36,85,214,0.07); color: #2455D6;
-          font-size: .78rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase;
-        }
         .bf-h2 {
           font-family: var(--font-nunito); font-weight: 900; font-size: clamp(1.9rem,4vw,2.8rem);
           color: var(--text); line-height: 1.15; text-wrap: balance;
