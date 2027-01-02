@@ -33,19 +33,19 @@ const HERO_STYLES = `
   position: absolute; left: 50%; top: 50%; width: min(1020px, 120vw); aspect-ratio: 421 / 287;
   transform: translate(-50%,-50%); pointer-events: none;
 }
-.hr-dots { position: absolute; inset: 0; opacity: .26; }
+.hr-dots { position: absolute; inset: 0; opacity: .24; }
 /* La lumiere : trois zones fixes (gauche, milieu, droite) qui s'allument l'une
    apres l'autre. Seule l'opacite est animee, rien n'est redessine. */
 .hr-glow {
   position: absolute; inset: 0; opacity: 0; will-change: opacity;
-  background: radial-gradient(circle, #2455D6 1.45px, transparent 1.8px) 0 0 / 7px 7px;
-  -webkit-mask: url(/logo-cirrion.png) center / contain no-repeat, radial-gradient(ellipse 36% 80% at var(--x) 50%, #000 0%, transparent 100%);
+  background: radial-gradient(circle, #1746D1 2.15px, transparent 2.5px) 0 0 / 7px 7px;
+  -webkit-mask: url(/logo-cirrion.png) center / contain no-repeat, radial-gradient(ellipse 42% 95% at var(--x) 50%, #000 0%, rgba(0,0,0,.85) 35%, transparent 100%);
   -webkit-mask-composite: source-in;
-  mask: url(/logo-cirrion.png) center / contain no-repeat, radial-gradient(ellipse 36% 80% at var(--x) 50%, #000 0%, transparent 100%);
+  mask: url(/logo-cirrion.png) center / contain no-repeat, radial-gradient(ellipse 42% 95% at var(--x) 50%, #000 0%, rgba(0,0,0,.85) 35%, transparent 100%);
   mask-composite: intersect;
-  animation: hrGlow 15s ease-in-out infinite both;
+  animation: hrGlow 12s ease-in-out infinite both;
 }
-@keyframes hrGlow { 0%, 66%, 100% { opacity: 0; } 33% { opacity: .62; } }
+@keyframes hrGlow { 0%, 66%, 100% { opacity: 0; } 33% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hr-glow { animation: none; } }
 .hr-frame {
   position: absolute; top: 0; bottom: 0; left: 50%; width: min(1180px, calc(100% - 40px));
@@ -71,7 +71,8 @@ const HERO_STYLES = `
   font-size: clamp(3rem, 6.6vw, 5.9rem); line-height: 1.06; letter-spacing: -.025em; text-wrap: balance;
 }
 .hr-h1 span { display: block; color: #2455D6; }
-.hr-p { max-width: 43rem; margin: clamp(1.2rem,2.6vh,1.6rem) auto 0; color: #42527A; font-size: clamp(1.02rem,1.3vw,1.16rem); line-height: 1.6; text-wrap: balance; }
+/* Un fond clair fondu sous les petits textes : les points ne les genent pas. */
+.hr-p { background: radial-gradient(closest-side, rgba(248,251,255,0.94) 55%, rgba(248,251,255,0)); max-width: 43rem; margin: clamp(1.2rem,2.6vh,1.6rem) auto 0; color: #42527A; font-size: clamp(1.02rem,1.3vw,1.16rem); line-height: 1.6; text-wrap: balance; }
 .hr-p span { display: block; text-wrap: balance; }
 .hr-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: clamp(1.6rem,3.6vh,2.2rem); }
 .hr-btn {
@@ -85,7 +86,8 @@ const HERO_STYLES = `
 .hr-btn-alt { background: #FFFFFF; color: #1B2A4A; border: 1px solid rgba(27,42,74,0.18); }
 .hr-btn-alt:hover { background: #EDF3FF; border-color: rgba(36,85,214,0.45); }
 .hr-voice {
-  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .9rem;
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .9rem; padding: 0 1.1rem;
+  border-radius: 999px; background: rgba(248,251,255,0.9);
   color: #2455D6; font-size: .94rem; text-decoration: none;
 }
 .hr-voice svg { flex-shrink: 0; }
@@ -115,7 +117,7 @@ export default function Hero() {
       <div className="hr-cloud" aria-hidden>
         <div className="hr-dots" />
         {["12%", "50%", "88%"].map((x, i) => (
-          <div key={x} className="hr-glow" style={{ ["--x" as string]: x, animationDelay: `${i * 5 - 5}s` }} />
+          <div key={x} className="hr-glow" style={{ ["--x" as string]: x, animationDelay: `${i * 4 - 4}s` }} />
         ))}
       </div>
       <div className="hr-frame" aria-hidden />
