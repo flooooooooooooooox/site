@@ -2,8 +2,9 @@
 import SectionTag from "@/components/ui/SectionTag";
 import ChoixMetier, { METIER_ICONS } from "@/components/ui/ChoixMetier";
 import {
-  Bell, Calculator, CalendarDays, Camera, Check, FileText, FolderOpen, Mail, MessageSquare, Wallet, type LucideIcon,
+  Bell, Calculator, CalendarDays, Camera, Check, FileText, FolderOpen, Mail, Wallet, type LucideIcon,
 } from "lucide-react";
+import { CourbeJeu, DevisJeu, PhotosJeu, PlanningJeu, RelancesJeu } from "@/components/ui/bentoJeux";
 import { METIERS, ordreCartes, type Carte } from "@/lib/bento-metiers";
 
 /**
@@ -13,17 +14,22 @@ import { METIERS, ordreCartes, type Carte } from "@/lib/bento-metiers";
  * Chaque carte montre un bout de document plutot qu'une icone. Le metier choisi
  * change les exemples. Ce sont des exemples : aucun montant, aucun nom de client.
  *
- * Rien ne s'anime au defilement ; seul le changement de metier fait un fondu.
+ * Rien ne s'anime au defilement. Les cartes repondent a la souris : une lumiere
+ * suit le pointeur, et chaque dessin se manipule (voir bentoJeux).
  */
 
+/** La lumiere de la carte suit la souris. */
+const eclairer = (e: React.PointerEvent<HTMLElement>) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty("--mx", `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty("--my", `${e.clientY - r.top}px`);
+};
 
 /** Place de chaque carte dans la grille, dans l'ordre d'affichage. */
 const SLOTS = {
   devis: ["bf-main", "", "", "bf-wide", "bf-wide", "bf-wide"],
   equipe: ["bf-main", "bf-wide", "bf-wide", "bf-wide", "", ""],
 };
-
-const DAYS = ["Lun", "Mar", "Mer"];
 
 function Head({ Icon, title, children }: { Icon: LucideIcon; title: string; children: React.ReactNode }) {
   return (
@@ -48,27 +54,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
               fixer le bon prix, au marché actuel. Le devis part, la facture suit quand le travail est
               fait, et fini les soirées à rattraper la paperasse.
             </Head>
-            <div key={key} className="bf-art bf-docs" aria-hidden>
-              <p className="bf-bubble">{t.message}</p>
-              <div className="bf-price">
-                <p><b>Aide au chiffrage</b><span>Prix du marché actuel</span></p>
-                <div className="bf-gauge"><i /><em>Votre prix</em></div>
-                <p className="bf-scale"><span>Trop bas</span><span>Bon prix</span><span>Trop haut</span></p>
-              </div>
-              <div className="bf-doc">
-                <div className="bf-doc-top"><b>Devis</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Signé</span></div>
-                <p className="bf-doc-job">{t.job}</p>
-                {t.lines.map((l, i) => (
-                  <p key={l} className="bf-line"><span>{l}</span><i style={{ width: [34, 46, 40][i] }} /></p>
-                ))}
-              </div>
-              <div className="bf-doc bf-doc-b">
-                <div className="bf-doc-top"><b>Facture</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Payée</span></div>
-                <p className="bf-doc-job">{t.job}</p>
-                <p className="bf-line"><span>Travail terminé</span><i style={{ width: 40 }} /></p>
-                <p className="bf-line"><span>Envoyée au client</span><Check size={14} strokeWidth={3} color="#15803D" /></p>
-              </div>
-            </div>
+            <DevisJeu key={key} t={t} />
         </>
       ),
       relances: (
@@ -78,11 +64,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
               Devis pas encore signés et factures impayées sont relancés tout
               seuls, au bon moment, sans courir après vos clients.
             </Head>
-            <div className="bf-art bf-stack" aria-hidden>
-              <p className="bf-row"><MessageSquare size={15} /><span>Devis à signer</span><em>SMS</em></p>
-              <p className="bf-row"><Mail size={15} /><span>Facture impayée</span><em>Gmail</em></p>
-              <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Signé et payé</span></p>
-            </div>
+            <RelancesJeu key={key} />
         </>
       ),
       planning: (
@@ -97,22 +79,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
                 les sens.</>
               )}
             </Head>
-            <div key={key} className="bf-art bf-stack" aria-hidden>
-              {t.planning.map((p, i) => (
-                <p key={p} className="bf-day">
-                  <b>{DAYS[i]}</b>
-                  <span className={i === 0 ? "is-on" : ""}>{p}{i === 0 && <em>Sur place</em>}</span>
-                </p>
-              ))}
-              {equipe && (
-                <div className="bf-clock">
-                  <b>Pointage du jour</b>
-                  {["Arrivée pointée", "Départ pointé", "Heures prêtes pour la paie"].map((l) => (
-                    <p key={l} className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>{l}</span></p>
-                  ))}
-                </div>
-              )}
-            </div>
+            <PlanningJeu key={key} t={t} equipe={equipe} />
         </>
       ),
       compta: (
@@ -123,18 +90,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
               à l&apos;avance. Votre comptable, ou notre cabinet partenaire, reçoit l&apos;export prêt, avec les
               bons numéros de compte et zéro ressaisie.
             </Head>
-            <div className="bf-art" aria-hidden>
-              <div className="bf-curve">
-                <svg viewBox="0 0 240 84" preserveAspectRatio="none">
-                  <path d="M0 62C22 58 34 34 58 38S92 66 116 54 138 30 150 32V84H0Z" fill="rgba(36,85,214,0.1)" />
-                  <path d="M0 62C22 58 34 34 58 38S92 66 116 54 138 30 150 32" fill="none" stroke="#2455D6" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-                  <path d="M150 32C170 36 182 50 200 42S226 18 240 14" fill="none" stroke="#2455D6" strokeWidth="2.5" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
-                  <path d="M150 6V84" stroke="rgba(27,42,74,0.25)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-                </svg>
-                <p><span>Aujourd&apos;hui</span><span>Prévu</span></p>
-              </div>
-              <p className="bf-accounts"><span><b>411</b> Client</span><span><b>706</b> Prestation</span><span><b>44571</b> TVA</span></p>
-            </div>
+            <CourbeJeu />
         </>
       ),
       paie: (
@@ -163,10 +119,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
                 : "Votre client les retrouve dans son espace client, ou les reçoit directement sur Gmail."}
             </Head>
             <div key={key} className="bf-art bf-proof" aria-hidden>
-              <div className="bf-photos">
-                <div className="bf-photo"><TradeIcon size={26} strokeWidth={1.6} /><span>Avant</span></div>
-                <div className="bf-photo is-after"><TradeIcon size={26} strokeWidth={1.6} /><span>Après</span></div>
-              </div>
+              <PhotosJeu Icon={TradeIcon} />
               <ul className="bf-checks">
                 {t.checks.map((c) => <li key={c}><Check size={13} strokeWidth={3} />{c}</li>)}
               </ul>
@@ -197,7 +150,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
         {/* L'ordre et la taille des cartes suivent le metier. */}
         <div className="bf-grid">
           {ordreCartes(t).map((c, i) => (
-            <article key={c} className={`bf-card ${SLOTS[equipe ? "equipe" : "devis"][i]}`}>{cards[c]}</article>
+            <article key={c} onPointerMove={eclairer} className={`bf-card ${SLOTS[equipe ? "equipe" : "devis"][i]}`}>{cards[c]}</article>
           ))}
         </div>
       </div>
@@ -318,21 +271,36 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
           background: #F5F8FF; border: 1px solid rgba(36,85,214,0.12);
         }
         .bf-slip b { flex: 1; min-width: 0; font-size: .74rem; font-weight: 600; color: rgba(var(--text-rgb),0.66); line-height: 1.3; }
-        .bf-slip s { white-space: nowrap; font-size: 1rem; font-weight: 600; color: rgba(var(--text-rgb),0.6); text-decoration-color: #DC2626; text-decoration-thickness: 2px; }
+        .bf-slip s { white-space: nowrap; font-size: 1rem; font-weight: 600; color: rgba(var(--text-rgb),0.6); text-decoration: none; position: relative; }
+        .bf-slip s::after { content: ""; position: absolute; left: -2px; right: -2px; top: 52%; height: 2px; background: #DC2626; transform-origin: left; }
         .bf-slip span { font-family: var(--font-nunito); font-size: 1.15rem; font-weight: 800; color: #166534; }
         .bf-desc strong { font-weight: 700; color: var(--text); }
 
         .bf-proof { display: flex; flex-direction: column; gap: .65rem; }
-        .bf-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
+        /* Avant et apres sont l'un sur l'autre ; --p dit ou passe la coupe. */
+        .bf-photos { position: relative; height: 96px; border-radius: .8rem; overflow: hidden; --p: 50%; }
         .bf-photo {
-          position: relative; height: 78px; border-radius: .8rem; display: grid; place-items: center;
-          background: #E6EAF2; color: rgba(27,42,74,0.4);
+          position: absolute; inset: 0; display: grid; place-items: center; color: rgba(27,42,74,0.42);
+          background:
+            radial-gradient(circle at 16% 34%, rgba(92,80,60,0.28) 0 5px, transparent 6px),
+            radial-gradient(circle at 30% 70%, rgba(92,80,60,0.2) 0 8px, transparent 9px),
+            radial-gradient(circle at 66% 28%, rgba(92,80,60,0.24) 0 6px, transparent 7px),
+            radial-gradient(circle at 82% 62%, rgba(92,80,60,0.2) 0 9px, transparent 10px),
+            #DFE3EA;
         }
-        .bf-photo.is-after { background: #DCE8FF; color: #2455D6; }
+        .bf-photo.is-after { background: linear-gradient(115deg, #DCE8FF 0 40%, #F1F6FF 40% 48%, #DCE8FF 48% 54%, #EAF1FF 54% 57%, #DCE8FF 57%); color: #2455D6; clip-path: inset(0 0 0 var(--p)); }
         .bf-photo span {
           position: absolute; left: .4rem; bottom: .4rem; padding: .1rem .42rem; border-radius: .4rem;
           background: #FFFFFF; color: var(--text); font-size: .7rem; font-weight: 700;
         }
+        .bf-photo.is-after span { left: auto; right: .4rem; }
+        .bf-poignee { position: absolute; top: 0; bottom: 0; left: var(--p); width: 2px; margin-left: -1px; background: #FFFFFF; }
+        .bf-poignee b {
+          position: absolute; left: 50%; top: .45rem; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%;
+          display: grid; place-items: center; background: #FFFFFF; color: #2455D6; box-shadow: 0 2px 8px rgba(27,42,74,0.25);
+        }
+        .bf-photos:not(.is-live) .is-after { transition: clip-path .35s ease; }
+        .bf-photos:not(.is-live) .bf-poignee { transition: left .35s ease; }
         .bf-checks { list-style: none; display: flex; flex-wrap: wrap; gap: .3rem .8rem; }
         .bf-checks li { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; }
         .bf-checks svg { color: #15803D; }
@@ -343,6 +311,57 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
           padding: .5rem .6rem; border-radius: .7rem; background: #F1F5FE; font-weight: 600; white-space: nowrap;
         }
         .bf-send svg { flex-shrink: 0; color: #2455D6; }
+
+        /* --- Ce qui repond a la souris --- */
+        .bf-card { position: relative; transition: border-color .25s ease, box-shadow .25s ease; }
+        .bf-card > * { position: relative; }
+        .bf-card::before {
+          content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .3s ease;
+          background: radial-gradient(260px circle at var(--mx, 50%) var(--my, 0), rgba(36,85,214,0.13), transparent 72%);
+        }
+        .bf-main::before { background: radial-gradient(340px circle at var(--mx, 50%) var(--my, 0), rgba(150,185,255,0.34), transparent 72%); }
+        /* Glisser de cote regle le dessin, glisser de haut en bas fait defiler la page. */
+        .bf-drag { touch-action: pan-y; cursor: ew-resize; user-select: none; -webkit-user-select: none; }
+
+        .bf-gauge:not(.is-live) em { transition: left .35s ease; }
+        .bf-gauge em { transition: background-color .2s ease; }
+        .bf .bf-gauge.is-off em { background: #FFE2B8; color: #7A3E00; }
+        .bf-scale span { transition: opacity .2s ease; }
+        .bf-gauge.is-live + .bf-scale span { opacity: .6; }
+        .bf-gauge.is-live + .bf-scale .is-zone { opacity: 1; font-weight: 700; }
+        .bf-ok { transition: background-color .2s ease, color .2s ease; }
+        .bf-ok.is-non { background: #FFE9CC; color: #7A3E00; }
+
+        .bf-row, .bf-day > span { transition: background-color .25s ease, color .25s ease; }
+        .bf-relance { cursor: default; }
+        .bf-row.is-envoi { background: #2455D6; color: #FFFFFF; }
+        .bf-row.is-envoi svg { color: #FFFFFF; animation: bf-envoi .7s ease; }
+        .bf-row-ok em { color: #166534; }
+        .bf-row.is-pop { animation: bf-pop .4s ease; }
+        .bf-day em { opacity: .7; }
+        .bf-day .is-on em { opacity: 1; }
+        @keyframes bf-envoi { 40% { transform: translateX(4px) rotate(-8deg); } }
+        @keyframes bf-pop { 45% { transform: scale(1.045); } }
+
+        .bf-plot { position: relative; }
+        .bf-fil { position: absolute; top: 0; bottom: 0; width: 1px; background: rgba(36,85,214,0.5); }
+        .bf-pt { position: absolute; width: 13px; height: 13px; margin: -6.5px 0 0 -6.5px; border-radius: 50%; background: #2455D6; border: 3px solid #FFFFFF; box-shadow: 0 1px 6px rgba(27,42,74,0.35); }
+        .bf-curve p .bf-quand { right: auto; transform: translateX(-50%); color: #2455D6; white-space: nowrap; }
+
+        @media (hover: hover) {
+          .bf-card:hover { border-color: rgba(36,85,214,0.38); box-shadow: 0 14px 34px -20px rgba(27,42,74,0.45); }
+          .bf-main:hover { border-color: transparent; }
+          .bf-card:hover::before { opacity: 1; }
+          .bf-accounts span, .bf-send span { transition: background-color .2s ease; }
+          .bf-accounts span:hover, .bf-send span:hover { background: #DCE8FF; }
+          /* Paie : le prix se barre, « Compris » arrive, puis les deux lignes. */
+          .bf-card:hover .bf-slip s::after { animation: bf-barre .45s ease both; }
+          .bf-card:hover .bf-slip span { animation: bf-arrive .35s .3s ease both; }
+          .bf-card:hover .bf-pay .bf-row { animation: bf-arrive .35s .5s ease both; }
+          .bf-card:hover .bf-pay .bf-row + .bf-row { animation-delay: .68s; }
+        }
+        @keyframes bf-barre { from { transform: scaleX(0); } }
+        @keyframes bf-arrive { from { opacity: .15; transform: translateY(5px); } }
 
         /* La carte devis en petit format : la jauge et le devis suffisent. */
         .bf-wide .bf-docs { grid-template-columns: minmax(0,1fr); gap: .5rem; font-size: .8rem; }
@@ -389,7 +408,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
           .bf-doc-b { margin-left: 1.5rem; }
           .bf-doc { box-shadow: 0 6px 16px -8px rgba(10,25,70,0.5); }
         }
-        @media (prefers-reduced-motion: reduce) { .bf-art[class] { animation: none; } }
+        @media (prefers-reduced-motion: reduce) { .bf-art[class], .bf-card, .bf-card *, .bf-card::before, .bf-card *::after { animation: none !important; transition: none !important; } }
       `}</style>
     </section>
   );
