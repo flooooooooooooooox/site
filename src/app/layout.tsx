@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Sora, Inter } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
 import ClientCursor from "@/components/layout/ClientCursor";
@@ -13,8 +13,10 @@ import { identityGraph } from "@/lib/seo";
 // Direction C — Net & Confiant : Sora (titres) + Inter (texte courant).
 // Noms de variables CSS conservés (--font-nunito / --font-dm) pour ne pas
 // toucher aux centaines de références fontFamily existantes dans le code.
-const nunito = Sora({ subsets: ["latin"], variable: "--font-nunito", weight: ["600","700","800"] });
-const dmSans = Inter({ subsets: ["latin"], variable: "--font-dm", weight: ["300","400","500","600"] });
+// Fichiers dans src/fonts (licence OFL) : next/font/google les telechargeait a
+// chaque build, et un echec reseau suffisait a faire rater la mise en ligne.
+const nunito = localFont({ src: "../fonts/sora-latin.woff2", variable: "--font-nunito", weight: "600 800", display: "swap" });
+const dmSans = localFont({ src: "../fonts/inter-latin.woff2", variable: "--font-dm", weight: "300 600", display: "swap" });
 
 const SITE_URL = "https://www.cirrion.eu";
 
