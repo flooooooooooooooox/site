@@ -172,10 +172,11 @@ export default function BenefitsBento() {
           {/* 5 */}
           <article className="bf-card bf-wide">
             <Head Icon={Wallet} title="Paie et DSN sans y penser">
-              Les fiches de paie et les déclarations partent dans les temps, sans payer chaque fiche à part.
+              Les fiches de paie et les déclarations partent dans les temps. Et vous ne payez
+              plus <strong>30&nbsp;€ par fiche de paie</strong> : c&apos;est de l&apos;argent gagné chaque mois.
             </Head>
             <div className="bf-art bf-pay" aria-hidden>
-              <div className="bf-slip"><b>Fiche de paie</b><i style={{ width: "88%" }} /><i style={{ width: "64%" }} /><i style={{ width: "76%" }} /></div>
+              <div className="bf-slip"><b>Par fiche de paie</b><s>30 €</s><span>Compris</span></div>
               <div className="bf-stack">
                 <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Fiches prêtes</span></p>
                 <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>DSN déposée</span></p>
@@ -304,10 +305,13 @@ export default function BenefitsBento() {
 
         .bf-pay { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .7rem; align-items: center; }
         .bf-slip {
-          display: flex; flex-direction: column; gap: .5rem; padding: .85rem; border-radius: .8rem;
+          display: flex; flex-direction: column; gap: .2rem; padding: .85rem; border-radius: .8rem;
           background: #F5F8FF; border: 1px solid rgba(36,85,214,0.12);
         }
-        .bf-slip i { height: 6px; border-radius: 3px; background: rgba(36,85,214,0.2); }
+        .bf-slip b { font-size: .74rem; font-weight: 600; color: rgba(var(--text-rgb),0.66); line-height: 1.3; }
+        .bf-slip s { font-size: 1rem; font-weight: 600; color: rgba(var(--text-rgb),0.6); text-decoration-color: #DC2626; text-decoration-thickness: 2px; }
+        .bf-slip span { font-family: var(--font-nunito); font-size: 1.15rem; font-weight: 800; color: #166534; }
+        .bf-desc strong { font-weight: 700; color: var(--text); }
 
         .bf-proof { display: flex; flex-direction: column; gap: .65rem; }
         .bf-photos { display: grid; grid-template-columns: 1fr 1fr; gap: .5rem; }
