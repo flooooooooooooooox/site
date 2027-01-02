@@ -1,9 +1,12 @@
 "use client";
 import { useState } from "react";
 import {
-  Bell, Calculator, CalendarDays, Camera, Check, FileText, Mail, MessageSquare,
-  PaintRoller, SprayCan, Wallet, Wrench, Zap, type LucideIcon,
+  BedDouble, Bell, BrickWall, Briefcase, Calculator, CalendarDays, Camera, Car, Check, ChefHat, Croissant,
+  FileText, Flame, Grid2x2, Hammer, House, KeyRound, Laptop, Layers, Mail, MessageSquare, Package,
+  PaintRoller, PartyPopper, Presentation, Scissors, Search, ShieldCheck, Sparkles, SprayCan, Store, Trees,
+  Truck, UtensilsCrossed, Wallet, Wrench, Zap, type LucideIcon,
 } from "lucide-react";
+import { METIERS, chercherMetiers, estMedicoSocial } from "@/lib/bento-metiers";
 
 /**
  * Six benefices, avant « Comment ca marche » : le visiteur comprend d'abord ce
@@ -15,52 +18,17 @@ import {
  * Rien ne s'anime au defilement ; seul le changement de metier fait un fondu.
  */
 
-type Trade = {
-  key: string;
-  label: string;
-  Icon: LucideIcon;
-  /** « Votre client demande … » */
-  ask: string;
-  message: string;
-  job: string;
-  lines: [string, string, string];
-  /** « Vos … savent où aller » */
-  team: string;
-  planning: [string, string, string];
-  proof: string;
-  checks: [string, string, string];
+const ICONS: Record<string, LucideIcon> = {
+  nettoyage: SprayCan, plombier: Wrench, electricien: Zap, restaurateur: UtensilsCrossed, peintre: PaintRoller,
+  macon: BrickWall, paysagiste: Trees, coiffeur: Scissors, garagiste: Car, menuisier: Hammer, couvreur: House,
+  carreleur: Grid2x2, chauffagiste: Flame, plaquiste: Layers, serrurier: KeyRound, traiteur: ChefHat,
+  boulanger: Croissant, commercant: Store, esthetique: Sparkles, demenageur: Package, transporteur: Truck,
+  conciergerie: BedDouble, evenementiel: PartyPopper, photographe: Camera, informatique: Laptop,
+  securite: ShieldCheck, consultant: Presentation, autre: Briefcase,
 };
 
-const TRADES: Trade[] = [
-  {
-    key: "plombier", label: "Plombier", Icon: Wrench,
-    ask: "un chauffe-eau", message: "Bonjour, mon chauffe-eau fuit. Vous pouvez le changer ?",
-    job: "Remplacement chauffe-eau", lines: ["Dépose de l'ancien", "Chauffe-eau 200 L", "Pose et raccordement"],
-    team: "Vos plombiers", planning: ["Chauffe-eau", "Salle de bain", "Dépannage fuite"],
-    proof: "l'installation posée", checks: ["Raccords serrés", "Étanchéité testée", "Chantier propre"],
-  },
-  {
-    key: "electricien", label: "Électricien", Icon: Zap,
-    ask: "un nouveau tableau", message: "Bonjour, mon tableau électrique est à refaire. Vous passez quand ?",
-    job: "Remplacement tableau", lines: ["Dépose de l'ancien", "Tableau 3 rangées", "Pose et repérage"],
-    team: "Vos électriciens", planning: ["Tableau", "Mise aux normes", "Pose éclairage"],
-    proof: "le tableau terminé", checks: ["Circuits repérés", "Différentiels testés", "Chantier propre"],
-  },
-  {
-    key: "peintre", label: "Peintre", Icon: PaintRoller,
-    ask: "un salon à repeindre", message: "Bonjour, je voudrais repeindre mon salon, murs et plafond.",
-    job: "Peinture salon", lines: ["Protection et ponçage", "Sous-couche", "Deux couches de finition"],
-    team: "Vos peintres", planning: ["Salon", "Cage d'escalier", "Façade"],
-    proof: "les murs terminés", checks: ["Sols protégés", "Deux couches passées", "Chantier propre"],
-  },
-  {
-    key: "nettoyage", label: "Nettoyage", Icon: SprayCan,
-    ask: "un nettoyage de bureaux", message: "Bonjour, il nous faut un nettoyage de bureaux chaque semaine.",
-    job: "Nettoyage de bureaux", lines: ["Sols et surfaces", "Sanitaires", "Vitres intérieures"],
-    team: "Vos agents", planning: ["Bureaux", "Parties communes", "Vitrerie"],
-    proof: "le passage effectué", checks: ["Sols lavés", "Sanitaires faits", "Poubelles vidées"],
-  },
-];
+/** Metiers montres avant « Voir tous les metiers ». */
+const SHORTLIST = 8;
 
 const DAYS = ["Lun", "Mar", "Mer"];
 
@@ -75,30 +43,83 @@ function Head({ Icon, title, children }: { Icon: LucideIcon; title: string; chil
 }
 
 export default function BenefitsBento() {
-  const [key, setKey] = useState(TRADES[0].key);
-  const t = TRADES.find((x) => x.key === key) ?? TRADES[0];
+  const [key, setKey] = useState(METIERS[0].key);
+  const [query, setQuery] = useState("");
+  const [all, setAll] = useState(false);
+  const t = METIERS.find((m) => m.key === key) ?? METIERS[0];
+  const TradeIcon = ICONS[t.key];
+
+  const searching = query.trim() !== "";
+  const found = chercherMetiers(query);
+  const medico = searching && found.length === 0 && estMedicoSocial(query);
+  const autre = METIERS[METIERS.length - 1];
+
+  let shown = found;
+  if (!searching && !all) {
+    shown = METIERS.slice(0, SHORTLIST);
+    // Un metier trouve par la recherche reste visible une fois choisi.
+    if (!shown.includes(t)) shown = [...shown.slice(0, SHORTLIST - 1), t];
+  } else if (searching && found.length === 0 && !medico) {
+    shown = [autre];
+  }
+
+  const pick = (k: string) => { setKey(k); setQuery(""); setAll(false); };
 
   return (
     <section id="avantages" className="bf">
       <div className="bf-wrap">
         <div className="bf-head">
           <span className="bf-eyebrow">Ce que vous y gagnez</span>
-          <h2 className="bf-h2">Moins de bureau, <span>plus de chantier</span></h2>
-          <p className="bf-sub">Choisissez votre métier, les exemples s&apos;adaptent.</p>
+          <h2 className="bf-h2">Moins de paperasse, <span>plus de temps pour votre métier</span></h2>
+          <p className="bf-sub">Choisissez votre métier : vos problèmes de tous les jours, et ce que Cirrion y change.</p>
+          <form
+            className="bf-search"
+            role="search"
+            onSubmit={(e) => { e.preventDefault(); if (searching && shown[0]) pick(shown[0].key); }}
+          >
+            <Search size={19} strokeWidth={2.1} aria-hidden />
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder="Rechercher votre métier"
+              aria-label="Rechercher votre métier"
+              autoComplete="off"
+              enterKeyHint="search"
+            />
+          </form>
+          <p className="bf-hint" role="status">
+            {medico
+              ? "Cirrion ne s'adresse pas au médico-social."
+              : searching && found.length === 0 && "Pas dans la liste ? Les fonctions sont les mêmes, choisissez « Autre métier »."}
+          </p>
           <div className="bf-trades" role="group" aria-label="Choisir votre métier">
-            {TRADES.map(({ key: k, label, Icon }) => (
-              <button key={k} type="button" className="bf-trade" aria-pressed={k === key} onClick={() => setKey(k)}>
-                <Icon size={17} strokeWidth={2.1} aria-hidden />{label}
-              </button>
-            ))}
+            {shown.map((m) => {
+              const Icon = ICONS[m.key];
+              return (
+                <button key={m.key} type="button" className="bf-trade" aria-pressed={m.key === key} onClick={() => pick(m.key)}>
+                  <Icon size={17} strokeWidth={2.1} aria-hidden />{m.label}
+                </button>
+              );
+            })}
           </div>
+          {!searching && (
+            <button type="button" className="bf-all" aria-expanded={all} onClick={() => setAll(!all)}>
+              {all ? "Voir moins de métiers" : `Voir les ${METIERS.length} choix`}
+            </button>
+          )}
         </div>
+
+        <p className="bf-pb" aria-live="polite">
+          <TradeIcon size={24} strokeWidth={1.9} aria-hidden />
+          <span><b>{t.label}</b>{t.probleme}</span>
+        </p>
 
         <div className="bf-grid">
           {/* 1 — la grande carte */}
           <article className="bf-card bf-main">
             <Head Icon={FileText} title="Devis et factures en quelques minutes">
-              Votre client demande {t.ask} : <strong>l&apos;aide au chiffrage</strong> vous guide pour
+              Votre client demande {t.ask}&nbsp;: <strong>l&apos;aide au chiffrage</strong> vous guide pour
               fixer le bon prix, au marché actuel. Le devis part, la facture suit quand le travail est
               fait, et fini les soirées à rattraper la paperasse.
             </Head>
@@ -128,8 +149,9 @@ export default function BenefitsBento() {
           {/* 2 */}
           <article className="bf-card">
             <Head Icon={Bell} title="Relances automatiques">
-              Devis pas encore signés et factures impayées sont relancés tout seuls, au bon moment.
-              Vous récupérez votre argent sans courir après vos clients.
+              <strong>{t.retard}</strong>{" "}
+              Devis pas encore signés et factures impayées sont relancés tout
+              seuls, au bon moment, sans courir après vos clients.
             </Head>
             <div className="bf-art bf-stack" aria-hidden>
               <p className="bf-row"><MessageSquare size={15} /><span>Devis à signer</span><em>SMS</em></p>
@@ -141,8 +163,9 @@ export default function BenefitsBento() {
           {/* 3 */}
           <article className="bf-card">
             <Head Icon={CalendarDays} title="Planning et pointage">
-              {t.team} savent où aller, vous savez qui est sur place. Le planning se tient à jour sans
-              appels dans tous les sens.
+              <strong>{t.imprevu}</strong>{" "}
+              {t.team} ont leur planning à jour et vous savez qui est sur
+              place, sans appels dans tous les sens.
             </Head>
             <div key={key} className="bf-art bf-stack" aria-hidden>
               {t.planning.map((p, i) => (
@@ -157,9 +180,10 @@ export default function BenefitsBento() {
           {/* 4 */}
           <article className="bf-card bf-wide">
             <Head Icon={Calculator} title="Comptabilité et trésorerie sous contrôle">
-              Votre comptable, ou notre cabinet partenaire, reçoit l&apos;export prêt, avec les bons numéros
-              de compte et zéro ressaisie. Vous voyez ce qui rentre, ce qui sort, et les prochaines
-              semaines à l&apos;avance.
+              <strong>{t.argent}</strong>{" "}
+              Vous voyez ce qui rentre, ce qui sort, et les prochaines semaines
+              à l&apos;avance. Votre comptable, ou notre cabinet partenaire, reçoit l&apos;export prêt, avec les
+              bons numéros de compte et zéro ressaisie.
             </Head>
             <div className="bf-art" aria-hidden>
               <div className="bf-curve">
@@ -178,6 +202,7 @@ export default function BenefitsBento() {
           {/* 5 */}
           <article className="bf-card bf-wide">
             <Head Icon={Wallet} title="Paie et DSN sans y penser">
+              <strong>{t.paie}</strong>{" "}
               Les fiches de paie et les déclarations partent dans les temps. Et vous ne payez
               plus <strong>30&nbsp;€ par fiche de paie</strong>&nbsp;: c&apos;est de l&apos;argent gagné chaque mois.
             </Head>
@@ -192,14 +217,15 @@ export default function BenefitsBento() {
 
           {/* 6 */}
           <article className="bf-card bf-wide">
-            <Head Icon={Camera} title="Suivi de chantier en photos">
-              Photos et checklist de fin de travail montrent {t.proof}. Vous prouvez le travail fait et vous
-              évitez les litiges.
+            <Head Icon={Camera} title={t.chantier ? "Suivi de chantier en photos" : "Travail suivi en photos"}>
+              <strong>{t.litige}</strong>{" "}
+              Photos et checklist montrent {t.proof}&nbsp;: vous avez la preuve, et
+              vous évitez les litiges.
             </Head>
             <div key={key} className="bf-art bf-proof" aria-hidden>
               <div className="bf-photos">
-                <div className="bf-photo"><t.Icon size={26} strokeWidth={1.6} /><span>Avant</span></div>
-                <div className="bf-photo is-after"><t.Icon size={26} strokeWidth={1.6} /><span>Après</span></div>
+                <div className="bf-photo"><TradeIcon size={26} strokeWidth={1.6} /><span>Avant</span></div>
+                <div className="bf-photo is-after"><TradeIcon size={26} strokeWidth={1.6} /><span>Après</span></div>
               </div>
               <ul className="bf-checks">
                 {t.checks.map((c) => <li key={c}><Check size={13} strokeWidth={3} />{c}</li>)}
@@ -223,9 +249,27 @@ export default function BenefitsBento() {
           font-family: var(--font-nunito); font-weight: 900; font-size: clamp(1.9rem,4vw,2.8rem);
           color: var(--text); line-height: 1.15; text-wrap: balance;
         }
-        .bf-h2 span { color: #2455D6; }
+        .bf-h2 span { color: #2455D6; display: block; }
         .bf-sub { margin-top: .8rem; color: rgba(var(--text-rgb),0.66); font-size: 1rem; line-height: 1.55; }
-        .bf-trades { display: flex; justify-content: center; gap: .5rem; margin-top: 1.3rem; }
+        .bf-search {
+          display: flex; align-items: center; gap: .6rem; max-width: 27rem; margin: 1.4rem auto 0;
+          padding: 0 1.1rem; border-radius: 999px; background: #FFFFFF; color: #2455D6;
+          border: 1px solid rgba(36,85,214,0.3);
+        }
+        .bf-search:focus-within { border-color: #2455D6; outline: 3px solid rgba(36,85,214,0.25); }
+        /* 16px au moins : en dessous, l'iPhone zoome a la saisie. */
+        .bf-search input {
+          flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: none;
+          font: inherit; font-size: 16px; color: var(--text);
+        }
+        .bf-search input::placeholder { color: rgba(var(--text-rgb),0.6); opacity: 1; }
+        .bf-hint { font-size: .9rem; line-height: 1.5; color: rgba(var(--text-rgb),0.75); }
+        .bf-hint:not(:empty) { margin-top: .8rem; }
+        .bf-trades { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 42rem; margin: 1rem auto 0; }
+        .bf-all {
+          min-height: 44px; margin-top: .4rem; padding: 0 1rem; border: 0; background: none; cursor: pointer;
+          font: inherit; font-size: .9rem; font-weight: 600; color: #2455D6; text-decoration: underline; text-underline-offset: 3px;
+        }
         .bf-trade {
           flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem;
           min-height: 44px; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
@@ -235,6 +279,14 @@ export default function BenefitsBento() {
         .bf-trade:hover { border-color: #2455D6; }
         .bf-trade[aria-pressed="true"] { background: #2455D6; border-color: #2455D6; color: #FFFFFF; }
         .bf-trade:focus-visible { outline: 3px solid rgba(36,85,214,0.4); outline-offset: 2px; }
+
+        .bf-pb {
+          display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding: 1.1rem 1.4rem;
+          border-radius: 1.4rem; background: rgba(36,85,214,0.08); color: #2455D6;
+        }
+        .bf-pb svg { flex-shrink: 0; }
+        .bf-pb span { color: var(--text); font-size: 1.08rem; font-weight: 600; line-height: 1.4; text-wrap: pretty; }
+        .bf-pb b { display: block; color: #2455D6; font-size: .82rem; font-weight: 700; }
 
         .bf-grid { display: grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap: 1rem; }
         .bf-card {
@@ -372,7 +424,7 @@ export default function BenefitsBento() {
           .bf-wide { display: flex; align-items: stretch; }
           .bf-card { padding: 1.25rem; }
           .bf-trades { display: grid; grid-template-columns: 1fr 1fr; }
-          .bf-trade { justify-content: center; padding: 0 .5rem; }
+          .bf-trade { justify-content: center; padding: .3rem .5rem; line-height: 1.2; }
           .bf-docs { grid-template-columns: minmax(0,1fr); }
           .bf-doc-b { margin-left: 1.5rem; }
           .bf-doc { box-shadow: 0 6px 16px -8px rgba(10,25,70,0.5); }
