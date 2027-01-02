@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { METIERS, chercherMetiers, estMedicoSocial } from "../src/lib/bento-metiers";
+import { METIERS, chercherMetiers, estMedicoSocial, ordreCartes } from "../src/lib/bento-metiers";
 
 const noms = (q: string) => chercherMetiers(q).map((m) => m.key);
 
@@ -24,6 +24,12 @@ describe("choix du metier", () => {
       for (const q of [m.retard, m.imprevu, m.argent, m.paie, m.litige]) expect(q, m.key).toMatch(/\u00a0\?$/);
     }
     expect(new Set(METIERS.map((m) => m.probleme)).size).toBe(METIERS.length);
+  });
+  it("met en avant le pointage puis la paie pour un restaurateur, le devis pour un plombier", () => {
+    const ordre = (k: string) => ordreCartes(METIERS.find((m) => m.key === k)!);
+    expect(ordre("restaurateur").slice(0, 2)).toEqual(["planning", "paie"]);
+    expect(ordre("plombier")[0]).toBe("devis");
+    for (const m of METIERS) expect(new Set(ordreCartes(m)).size, m.key).toBe(6);
   });
   it("ne propose aucun metier du medico-social", () => {
     for (const q of ["infirmière", "EHPAD", "médecin", "aide-soignant", "aide à domicile", "kiné", "pharmacie", "ambulancier"]) {

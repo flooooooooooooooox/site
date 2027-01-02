@@ -2,11 +2,11 @@
 import { useState } from "react";
 import {
   BedDouble, Bell, BrickWall, Briefcase, Calculator, CalendarDays, Camera, Car, Check, ChefHat, Croissant,
-  FileText, Flame, Grid2x2, Hammer, House, KeyRound, Laptop, Layers, Mail, MessageSquare, Package,
+  FileText, Flame, FolderOpen, Grid2x2, Hammer, House, KeyRound, Laptop, Layers, Mail, MessageSquare, Package,
   PaintRoller, PartyPopper, Presentation, Scissors, Search, ShieldCheck, Sparkles, SprayCan, Store, Trees,
   Truck, UtensilsCrossed, Wallet, Wrench, Zap, type LucideIcon,
 } from "lucide-react";
-import { METIERS, chercherMetiers, estMedicoSocial } from "@/lib/bento-metiers";
+import { METIERS, chercherMetiers, estMedicoSocial, ordreCartes, type Carte } from "@/lib/bento-metiers";
 
 /**
  * Six benefices, avant « Comment ca marche » : le visiteur comprend d'abord ce
@@ -30,6 +30,12 @@ const ICONS: Record<string, LucideIcon> = {
 /** Metiers montres avant « Voir tous les metiers ». */
 const SHORTLIST = 8;
 
+/** Place de chaque carte dans la grille, dans l'ordre d'affichage. */
+const SLOTS = {
+  devis: ["bf-main", "", "", "bf-wide", "bf-wide", "bf-wide"],
+  equipe: ["bf-main", "bf-wide", "bf-wide", "bf-wide", "", ""],
+};
+
 const DAYS = ["Lun", "Mar", "Mer"];
 
 function Head({ Icon, title, children }: { Icon: LucideIcon; title: string; children: React.ReactNode }) {
@@ -48,6 +54,7 @@ export default function BenefitsBento() {
   const [all, setAll] = useState(false);
   const t = METIERS.find((m) => m.key === key) ?? METIERS[0];
   const TradeIcon = ICONS[t.key];
+  const equipe = t.profil === "equipe";
 
   const searching = query.trim() !== "";
   const found = chercherMetiers(query);
@@ -64,6 +71,145 @@ export default function BenefitsBento() {
   }
 
   const pick = (k: string) => { setKey(k); setQuery(""); setAll(false); };
+
+  const cards: Record<Carte, React.ReactNode> = {
+      devis: (
+        <>
+            <Head Icon={FileText} title="Devis et factures en quelques minutes">
+              Votre client demande {t.ask}&nbsp;: <strong>l&apos;aide au chiffrage</strong> vous guide pour
+              fixer le bon prix, au marché actuel. Le devis part, la facture suit quand le travail est
+              fait, et fini les soirées à rattraper la paperasse.
+            </Head>
+            <div key={key} className="bf-art bf-docs" aria-hidden>
+              <p className="bf-bubble">{t.message}</p>
+              <div className="bf-price">
+                <p><b>Aide au chiffrage</b><span>Prix du marché actuel</span></p>
+                <div className="bf-gauge"><i /><em>Votre prix</em></div>
+                <p className="bf-scale"><span>Trop bas</span><span>Bon prix</span><span>Trop haut</span></p>
+              </div>
+              <div className="bf-doc">
+                <div className="bf-doc-top"><b>Devis</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Signé</span></div>
+                <p className="bf-doc-job">{t.job}</p>
+                {t.lines.map((l, i) => (
+                  <p key={l} className="bf-line"><span>{l}</span><i style={{ width: [34, 46, 40][i] }} /></p>
+                ))}
+              </div>
+              <div className="bf-doc bf-doc-b">
+                <div className="bf-doc-top"><b>Facture</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Payée</span></div>
+                <p className="bf-doc-job">{t.job}</p>
+                <p className="bf-line"><span>Travail terminé</span><i style={{ width: 40 }} /></p>
+                <p className="bf-line"><span>Envoyée au client</span><Check size={14} strokeWidth={3} color="#15803D" /></p>
+              </div>
+            </div>
+        </>
+      ),
+      relances: (
+        <>
+            <Head Icon={Bell} title="Relances automatiques">
+              <strong>{t.retard}</strong>{" "}
+              Devis pas encore signés et factures impayées sont relancés tout
+              seuls, au bon moment, sans courir après vos clients.
+            </Head>
+            <div className="bf-art bf-stack" aria-hidden>
+              <p className="bf-row"><MessageSquare size={15} /><span>Devis à signer</span><em>SMS</em></p>
+              <p className="bf-row"><Mail size={15} /><span>Facture impayée</span><em>Gmail</em></p>
+              <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Signé et payé</span></p>
+            </div>
+        </>
+      ),
+      planning: (
+        <>
+            <Head Icon={CalendarDays} title={equipe ? "Planning et pointage de vos équipes" : "Planning et pointage"}>
+              <strong>{t.imprevu}</strong>{" "}
+              {equipe ? (
+                <>{t.team}{" "}pointent à l&apos;arrivée et au départ, et vous savez qui est sur place. Les heures
+                pointées servent directement à préparer la paie.</>
+              ) : (
+                <>{t.team}{" "}ont leur planning à jour et vous savez qui est sur place, sans appels dans tous
+                les sens.</>
+              )}
+            </Head>
+            <div key={key} className="bf-art bf-stack" aria-hidden>
+              {t.planning.map((p, i) => (
+                <p key={p} className="bf-day">
+                  <b>{DAYS[i]}</b>
+                  <span className={i === 0 ? "is-on" : ""}>{p}{i === 0 && <em>Sur place</em>}</span>
+                </p>
+              ))}
+              {equipe && (
+                <div className="bf-clock">
+                  <b>Pointage du jour</b>
+                  {["Arrivée pointée", "Départ pointé", "Heures prêtes pour la paie"].map((l) => (
+                    <p key={l} className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>{l}</span></p>
+                  ))}
+                </div>
+              )}
+            </div>
+        </>
+      ),
+      compta: (
+        <>
+            <Head Icon={Calculator} title="Comptabilité et trésorerie sous contrôle">
+              <strong>{t.argent}</strong>{" "}
+              Vous voyez ce qui rentre, ce qui sort, et les prochaines semaines
+              à l&apos;avance. Votre comptable, ou notre cabinet partenaire, reçoit l&apos;export prêt, avec les
+              bons numéros de compte et zéro ressaisie.
+            </Head>
+            <div className="bf-art" aria-hidden>
+              <div className="bf-curve">
+                <svg viewBox="0 0 240 84" preserveAspectRatio="none">
+                  <path d="M0 62C22 58 34 34 58 38S92 66 116 54 138 30 150 32V84H0Z" fill="rgba(36,85,214,0.1)" />
+                  <path d="M0 62C22 58 34 34 58 38S92 66 116 54 138 30 150 32" fill="none" stroke="#2455D6" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
+                  <path d="M150 32C170 36 182 50 200 42S226 18 240 14" fill="none" stroke="#2455D6" strokeWidth="2.5" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
+                  <path d="M150 6V84" stroke="rgba(27,42,74,0.25)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
+                </svg>
+                <p><span>Aujourd&apos;hui</span><span>Prévu</span></p>
+              </div>
+              <p className="bf-accounts"><span><b>411</b> Client</span><span><b>706</b> Prestation</span><span><b>44571</b> TVA</span></p>
+            </div>
+        </>
+      ),
+      paie: (
+        <>
+            <Head Icon={Wallet} title="Paie et DSN sans y penser">
+              <strong>{t.paie}</strong>{" "}
+              Les fiches de paie et les déclarations partent dans les temps. Et vous ne payez
+              plus <strong>30&nbsp;€ par fiche de paie</strong>&nbsp;: c&apos;est de l&apos;argent gagné chaque mois.
+            </Head>
+            <div className="bf-art bf-pay" aria-hidden>
+              <div className="bf-slip"><b>Par fiche de paie</b><s>30 €</s><span>Compris</span></div>
+              <div className="bf-stack">
+                <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Fiches prêtes</span></p>
+                <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>DSN déposée</span></p>
+              </div>
+            </div>
+        </>
+      ),
+      photos: (
+        <>
+            <Head Icon={Camera} title={t.chantier ? "Suivi de chantier en photos" : "Travail suivi en photos"}>
+              <strong>{t.litige}</strong>{" "}
+              {`La checklist et toutes les photos prises montrent ${t.proof}. `}
+              {t.interne
+                ? "Vous les retrouvez dans votre espace, ou vous les recevez directement sur Gmail."
+                : "Votre client les retrouve dans son espace client, ou les reçoit directement sur Gmail."}
+            </Head>
+            <div key={key} className="bf-art bf-proof" aria-hidden>
+              <div className="bf-photos">
+                <div className="bf-photo"><TradeIcon size={26} strokeWidth={1.6} /><span>Avant</span></div>
+                <div className="bf-photo is-after"><TradeIcon size={26} strokeWidth={1.6} /><span>Après</span></div>
+              </div>
+              <ul className="bf-checks">
+                {t.checks.map((c) => <li key={c}><Check size={13} strokeWidth={3} />{c}</li>)}
+              </ul>
+              <div className="bf-send">
+                <span><FolderOpen size={15} />{t.interne ? "Votre espace" : "Espace client"}</span>
+                <span><Mail size={15} />Gmail</span>
+              </div>
+            </div>
+        </>
+      ),
+    };
 
   return (
     <section id="avantages" className="bf">
@@ -115,123 +261,11 @@ export default function BenefitsBento() {
           <span><b>{t.label}</b>{t.probleme}</span>
         </p>
 
+        {/* L'ordre et la taille des cartes suivent le metier. */}
         <div className="bf-grid">
-          {/* 1 — la grande carte */}
-          <article className="bf-card bf-main">
-            <Head Icon={FileText} title="Devis et factures en quelques minutes">
-              Votre client demande {t.ask}&nbsp;: <strong>l&apos;aide au chiffrage</strong> vous guide pour
-              fixer le bon prix, au marché actuel. Le devis part, la facture suit quand le travail est
-              fait, et fini les soirées à rattraper la paperasse.
-            </Head>
-            <div key={key} className="bf-art bf-docs" aria-hidden>
-              <p className="bf-bubble">{t.message}</p>
-              <div className="bf-price">
-                <p><b>Aide au chiffrage</b><span>Prix du marché actuel</span></p>
-                <div className="bf-gauge"><i /><em>Votre prix</em></div>
-                <p className="bf-scale"><span>Trop bas</span><span>Bon prix</span><span>Trop haut</span></p>
-              </div>
-              <div className="bf-doc">
-                <div className="bf-doc-top"><b>Devis</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Signé</span></div>
-                <p className="bf-doc-job">{t.job}</p>
-                {t.lines.map((l, i) => (
-                  <p key={l} className="bf-line"><span>{l}</span><i style={{ width: [34, 46, 40][i] }} /></p>
-                ))}
-              </div>
-              <div className="bf-doc bf-doc-b">
-                <div className="bf-doc-top"><b>Facture</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Payée</span></div>
-                <p className="bf-doc-job">{t.job}</p>
-                <p className="bf-line"><span>Travail terminé</span><i style={{ width: 40 }} /></p>
-                <p className="bf-line"><span>Envoyée au client</span><Check size={14} strokeWidth={3} color="#15803D" /></p>
-              </div>
-            </div>
-          </article>
-
-          {/* 2 */}
-          <article className="bf-card">
-            <Head Icon={Bell} title="Relances automatiques">
-              <strong>{t.retard}</strong>{" "}
-              Devis pas encore signés et factures impayées sont relancés tout
-              seuls, au bon moment, sans courir après vos clients.
-            </Head>
-            <div className="bf-art bf-stack" aria-hidden>
-              <p className="bf-row"><MessageSquare size={15} /><span>Devis à signer</span><em>SMS</em></p>
-              <p className="bf-row"><Mail size={15} /><span>Facture impayée</span><em>Gmail</em></p>
-              <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Signé et payé</span></p>
-            </div>
-          </article>
-
-          {/* 3 */}
-          <article className="bf-card">
-            <Head Icon={CalendarDays} title="Planning et pointage">
-              <strong>{t.imprevu}</strong>{" "}
-              {t.team} ont leur planning à jour et vous savez qui est sur
-              place, sans appels dans tous les sens.
-            </Head>
-            <div key={key} className="bf-art bf-stack" aria-hidden>
-              {t.planning.map((p, i) => (
-                <p key={p} className="bf-day">
-                  <b>{DAYS[i]}</b>
-                  <span className={i === 0 ? "is-on" : ""}>{p}{i === 0 && <em>Sur place</em>}</span>
-                </p>
-              ))}
-            </div>
-          </article>
-
-          {/* 4 */}
-          <article className="bf-card bf-wide">
-            <Head Icon={Calculator} title="Comptabilité et trésorerie sous contrôle">
-              <strong>{t.argent}</strong>{" "}
-              Vous voyez ce qui rentre, ce qui sort, et les prochaines semaines
-              à l&apos;avance. Votre comptable, ou notre cabinet partenaire, reçoit l&apos;export prêt, avec les
-              bons numéros de compte et zéro ressaisie.
-            </Head>
-            <div className="bf-art" aria-hidden>
-              <div className="bf-curve">
-                <svg viewBox="0 0 240 84" preserveAspectRatio="none">
-                  <path d="M0 62C22 58 34 34 58 38S92 66 116 54 138 30 150 32V84H0Z" fill="rgba(36,85,214,0.1)" />
-                  <path d="M0 62C22 58 34 34 58 38S92 66 116 54 138 30 150 32" fill="none" stroke="#2455D6" strokeWidth="2.5" vectorEffect="non-scaling-stroke" />
-                  <path d="M150 32C170 36 182 50 200 42S226 18 240 14" fill="none" stroke="#2455D6" strokeWidth="2.5" strokeDasharray="5 5" vectorEffect="non-scaling-stroke" />
-                  <path d="M150 6V84" stroke="rgba(27,42,74,0.25)" strokeDasharray="2 3" vectorEffect="non-scaling-stroke" />
-                </svg>
-                <p><span>Aujourd&apos;hui</span><span>Prévu</span></p>
-              </div>
-              <p className="bf-accounts"><span><b>411</b> Client</span><span><b>706</b> Prestation</span><span><b>44571</b> TVA</span></p>
-            </div>
-          </article>
-
-          {/* 5 */}
-          <article className="bf-card bf-wide">
-            <Head Icon={Wallet} title="Paie et DSN sans y penser">
-              <strong>{t.paie}</strong>{" "}
-              Les fiches de paie et les déclarations partent dans les temps. Et vous ne payez
-              plus <strong>30&nbsp;€ par fiche de paie</strong>&nbsp;: c&apos;est de l&apos;argent gagné chaque mois.
-            </Head>
-            <div className="bf-art bf-pay" aria-hidden>
-              <div className="bf-slip"><b>Par fiche de paie</b><s>30 €</s><span>Compris</span></div>
-              <div className="bf-stack">
-                <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Fiches prêtes</span></p>
-                <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>DSN déposée</span></p>
-              </div>
-            </div>
-          </article>
-
-          {/* 6 */}
-          <article className="bf-card bf-wide">
-            <Head Icon={Camera} title={t.chantier ? "Suivi de chantier en photos" : "Travail suivi en photos"}>
-              <strong>{t.litige}</strong>{" "}
-              Photos et checklist montrent {t.proof}&nbsp;: vous avez la preuve, et
-              vous évitez les litiges.
-            </Head>
-            <div key={key} className="bf-art bf-proof" aria-hidden>
-              <div className="bf-photos">
-                <div className="bf-photo"><TradeIcon size={26} strokeWidth={1.6} /><span>Avant</span></div>
-                <div className="bf-photo is-after"><TradeIcon size={26} strokeWidth={1.6} /><span>Après</span></div>
-              </div>
-              <ul className="bf-checks">
-                {t.checks.map((c) => <li key={c}><Check size={13} strokeWidth={3} />{c}</li>)}
-              </ul>
-            </div>
-          </article>
+          {ordreCartes(t).map((c, i) => (
+            <article key={c} className={`bf-card ${SLOTS[equipe ? "equipe" : "devis"][i]}`}>{cards[c]}</article>
+          ))}
         </div>
       </div>
 
@@ -405,14 +439,44 @@ export default function BenefitsBento() {
         .bf-checks li { display: inline-flex; align-items: center; gap: .3rem; font-weight: 600; }
         .bf-checks svg { color: #15803D; }
 
+        .bf-send { display: flex; flex-wrap: wrap; gap: .4rem; }
+        .bf-send span {
+          flex: 1 1 auto; display: inline-flex; align-items: center; justify-content: center; gap: .4rem;
+          padding: .5rem .6rem; border-radius: .7rem; background: #F1F5FE; font-weight: 600; white-space: nowrap;
+        }
+        .bf-send svg { flex-shrink: 0; color: #2455D6; }
+
+        /* La carte devis en petit format : la jauge et le devis suffisent. */
+        .bf-wide .bf-docs { grid-template-columns: minmax(0,1fr); gap: .5rem; font-size: .8rem; }
+        .bf-wide .bf-bubble, .bf-wide .bf-doc-b { display: none; }
+        .bf-wide .bf-price { background: #F5F8FF; border-color: rgba(36,85,214,0.12); color: var(--text); padding: .75rem .85rem; }
+        .bf-wide .bf-price p:first-child span, .bf-wide .bf-price .bf-scale { color: rgba(var(--text-rgb),0.68); }
+        .bf-wide .bf-gauge { background: rgba(36,85,214,0.14); }
+        .bf-wide .bf-gauge i { background: #4ADE80; }
+        .bf-wide .bf-gauge em { background: #17337C; color: #FFFFFF; }
+        .bf-wide .bf-doc { background: #F5F8FF; padding: .8rem .85rem; box-shadow: none; }
+        .bf-wide .bf-doc-job { margin: .3rem 0 .4rem; }
+
+        /* Le planning en grand format, pour les metiers d'equipe. */
+        .bf-clock { display: flex; flex-direction: column; gap: .45rem; margin-top: .8rem; }
+        .bf-clock > b { color: #FFFFFF; font-size: .9rem; }
+        .bf-main .bf-day b { color: rgba(255,255,255,0.88); }
+        .bf-main .bf-day > span { background: #FFFFFF; }
+        .bf-main .bf-day .is-on { background: #BFD3FF; color: #17337C; }
+
         /* Grande carte sur deux rangees : les documents prennent la place. */
         @media (min-width: 1021px) {
-          .bf-docs { font-size: .9rem; gap: 1rem; }
-          .bf-bubble { font-size: 1rem; padding: .95rem 1.2rem; max-width: 25rem; }
-          .bf-doc { padding: 1.25rem; }
-          .bf-doc-top b { font-size: 1.1rem; }
-          .bf-doc-job { margin: .8rem 0 .6rem; }
-          .bf-line { padding: .68rem 0; }
+          .bf-main .bf-stack { font-size: .95rem; gap: .6rem; }
+          .bf-main .bf-day { grid-template-columns: 2.6rem minmax(0,1fr); }
+          .bf-main .bf-day b { font-size: .88rem; }
+          .bf-main .bf-day > span, .bf-main .bf-row { padding: .8rem 1rem; }
+          .bf-main .bf-day em { font-size: .8rem; }
+          .bf-main .bf-docs { font-size: .9rem; gap: 1rem; }
+          .bf-main .bf-bubble { font-size: 1rem; padding: .95rem 1.2rem; max-width: 25rem; }
+          .bf-main .bf-doc { padding: 1.25rem; }
+          .bf-main .bf-doc-top b { font-size: 1.1rem; }
+          .bf-main .bf-doc-job { margin: .8rem 0 .6rem; }
+          .bf-main .bf-line { padding: .68rem 0; }
         }
         @media (max-width: 1020px) {
           .bf-grid { grid-template-columns: repeat(2, minmax(0,1fr)); }
