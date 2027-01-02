@@ -217,7 +217,7 @@ export default function BenefitsBento() {
       <div className="bf-wrap">
         <div className="bf-head">
           <SectionTag>Ce que vous y gagnez</SectionTag>
-          <h2 className="bf-h2">Moins de paperasse, <span>plus de temps pour votre métier</span></h2>
+          <h2 className="bf-h2">Moins de bureau, <span>plus de temps pour votre métier</span></h2>
           <p className="bf-sub">Choisissez votre métier : vos problèmes de tous les jours, et ce que Cirrion y change.</p>
           <form
             className="bf-search"
