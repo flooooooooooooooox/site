@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Hero from "@/components/sections/Hero";
 import ManagementFaq from "@/components/sections/ManagementFaq";
 import Services from "@/components/sections/Services";
+import BenefitsBento from "@/components/sections/BenefitsBento";
 import StorySection from "@/components/sections/StorySection";
 import Link from "next/link";
 import Pricing from "@/components/sections/Pricing";
@@ -70,6 +71,9 @@ export default function Home() {
           pointage et la FAQ ont leurs pages dediees, rassemblees plus bas. */}
       <Hero />
       <div style={{ position: "relative", zIndex: 2 }}>
+        {/* Les benefices d'abord : ce qu'on y gagne, puis comment ca tourne */}
+        <BenefitsBento />
+
         {/* 2 — La mecanique : ce que fait Cirrion, etape par etape */}
         <StorySection />
 
