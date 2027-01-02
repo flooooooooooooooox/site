@@ -1,13 +1,10 @@
 "use client";
 import SectionTag from "@/components/ui/SectionTag";
-import { useState } from "react";
+import ChoixMetier, { METIER_ICONS } from "@/components/ui/ChoixMetier";
 import {
-  BedDouble, Bell, BrickWall, Briefcase, Calculator, CalendarDays, Camera, Car, Check, ChefHat, Croissant,
-  FileText, Flame, FolderOpen, Grid2x2, Hammer, House, KeyRound, Laptop, Layers, Mail, MessageSquare, Package,
-  PaintRoller, PartyPopper, Presentation, Scissors, Search, ShieldCheck, Sparkles, SprayCan, Store, Trees,
-  Truck, UtensilsCrossed, Wallet, Wrench, Zap, type LucideIcon,
+  Bell, Calculator, CalendarDays, Camera, Check, FileText, FolderOpen, Mail, MessageSquare, Wallet, type LucideIcon,
 } from "lucide-react";
-import { METIERS, chercherMetiers, estMedicoSocial, ordreCartes, type Carte } from "@/lib/bento-metiers";
+import { METIERS, ordreCartes, type Carte } from "@/lib/bento-metiers";
 
 /**
  * Six benefices, avant « Comment ca marche » : le visiteur comprend d'abord ce
@@ -19,17 +16,6 @@ import { METIERS, chercherMetiers, estMedicoSocial, ordreCartes, type Carte } fr
  * Rien ne s'anime au defilement ; seul le changement de metier fait un fondu.
  */
 
-const ICONS: Record<string, LucideIcon> = {
-  nettoyage: SprayCan, plombier: Wrench, electricien: Zap, restaurateur: UtensilsCrossed, peintre: PaintRoller,
-  macon: BrickWall, paysagiste: Trees, coiffeur: Scissors, garagiste: Car, menuisier: Hammer, couvreur: House,
-  carreleur: Grid2x2, chauffagiste: Flame, plaquiste: Layers, serrurier: KeyRound, traiteur: ChefHat,
-  boulanger: Croissant, commercant: Store, esthetique: Sparkles, demenageur: Package, transporteur: Truck,
-  conciergerie: BedDouble, evenementiel: PartyPopper, photographe: Camera, informatique: Laptop,
-  securite: ShieldCheck, consultant: Presentation, autre: Briefcase,
-};
-
-/** Metiers montres avant « Voir tous les metiers ». */
-const SHORTLIST = 8;
 
 /** Place de chaque carte dans la grille, dans l'ordre d'affichage. */
 const SLOTS = {
@@ -50,27 +36,9 @@ function Head({ Icon, title, children }: { Icon: LucideIcon; title: string; chil
 }
 
 export default function BenefitsBento({ metier: key, onMetier: setKey }: { metier: string; onMetier: (key: string) => void }) {
-  const [query, setQuery] = useState("");
-  const [all, setAll] = useState(false);
   const t = METIERS.find((m) => m.key === key) ?? METIERS[0];
-  const TradeIcon = ICONS[t.key];
+  const TradeIcon = METIER_ICONS[t.key];
   const equipe = t.profil === "equipe";
-
-  const searching = query.trim() !== "";
-  const found = chercherMetiers(query);
-  const medico = searching && found.length === 0 && estMedicoSocial(query);
-  const autre = METIERS[METIERS.length - 1];
-
-  let shown = found;
-  if (!searching && !all) {
-    shown = METIERS.slice(0, SHORTLIST);
-    // Un metier trouve par la recherche reste visible une fois choisi.
-    if (!shown.includes(t)) shown = [...shown.slice(0, SHORTLIST - 1), t];
-  } else if (searching && found.length === 0 && !medico) {
-    shown = [autre];
-  }
-
-  const pick = (k: string) => { setKey(k); setQuery(""); setAll(false); };
 
   const cards: Record<Carte, React.ReactNode> = {
       devis: (
@@ -218,42 +186,7 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
           <SectionTag>Ce que vous y gagnez</SectionTag>
           <h2 className="bf-h2">Moins de bureau, <span>plus de temps pour votre métier</span></h2>
           <p className="bf-sub">Choisissez votre métier : vos problèmes de tous les jours, et ce que Cirrion y change.</p>
-          <form
-            className="bf-search"
-            role="search"
-            onSubmit={(e) => { e.preventDefault(); if (searching && shown[0]) pick(shown[0].key); }}
-          >
-            <Search size={19} strokeWidth={2.1} aria-hidden />
-            <input
-              type="search"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder="Rechercher votre métier"
-              aria-label="Rechercher votre métier"
-              autoComplete="off"
-              enterKeyHint="search"
-            />
-          </form>
-          <p className="bf-hint" role="status">
-            {medico
-              ? "Cirrion ne s'adresse pas au médico-social."
-              : searching && found.length === 0 && "Pas dans la liste ? Les fonctions sont les mêmes, choisissez « Autre métier »."}
-          </p>
-          <div className="bf-trades" role="group" aria-label="Choisir votre métier">
-            {shown.map((m) => {
-              const Icon = ICONS[m.key];
-              return (
-                <button key={m.key} type="button" className="bf-trade" aria-pressed={m.key === key} onClick={() => pick(m.key)}>
-                  <Icon size={17} strokeWidth={2.1} aria-hidden />{m.label}
-                </button>
-              );
-            })}
-          </div>
-          {!searching && (
-            <button type="button" className="bf-all" aria-expanded={all} onClick={() => setAll(!all)}>
-              {all ? "Voir moins de métiers" : `Voir les ${METIERS.length} choix`}
-            </button>
-          )}
+          <ChoixMetier metier={key} onMetier={setKey} />
         </div>
 
         <p className="bf-pb" aria-live="polite">
@@ -279,35 +212,6 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
         }
         .bf-h2 span { color: #2455D6; display: block; }
         .bf-sub { margin-top: .8rem; color: rgba(var(--text-rgb),0.66); font-size: 1rem; line-height: 1.55; }
-        .bf-search {
-          display: flex; align-items: center; gap: .6rem; max-width: 27rem; margin: 1.4rem auto 0;
-          padding: 0 1.1rem; border-radius: 999px; background: #FFFFFF; color: #2455D6;
-          border: 1px solid rgba(36,85,214,0.3);
-        }
-        .bf-search:focus-within { border-color: #2455D6; outline: 3px solid rgba(36,85,214,0.25); }
-        /* 16px au moins : en dessous, l'iPhone zoome a la saisie. */
-        .bf-search input {
-          flex: 1; min-width: 0; height: 50px; border: 0; outline: 0; background: none;
-          font: inherit; font-size: 16px; color: var(--text);
-        }
-        .bf-search input::placeholder { color: rgba(var(--text-rgb),0.6); opacity: 1; }
-        .bf-hint { font-size: .9rem; line-height: 1.5; color: rgba(var(--text-rgb),0.75); }
-        .bf-hint:not(:empty) { margin-top: .8rem; }
-        .bf-trades { display: flex; flex-wrap: wrap; justify-content: center; gap: .5rem; max-width: 42rem; margin: 1rem auto 0; }
-        .bf-all {
-          min-height: 44px; margin-top: .4rem; padding: 0 1rem; border: 0; background: none; cursor: pointer;
-          font: inherit; font-size: .9rem; font-weight: 600; color: #2455D6; text-decoration: underline; text-underline-offset: 3px;
-        }
-        .bf-trade {
-          flex-shrink: 0; display: inline-flex; align-items: center; gap: .45rem;
-          min-height: 44px; padding: 0 1.1rem; border-radius: 999px; cursor: pointer;
-          border: 1px solid rgba(36,85,214,0.2); background: #FFFFFF; color: var(--text);
-          font: inherit; font-size: .9rem; font-weight: 600;
-        }
-        .bf-trade:hover { border-color: #2455D6; }
-        .bf-trade[aria-pressed="true"] { background: #2455D6; border-color: #2455D6; color: #FFFFFF; }
-        .bf-trade:focus-visible { outline: 3px solid rgba(36,85,214,0.4); outline-offset: 2px; }
-
         .bf-pb {
           display: flex; align-items: center; gap: 1rem; margin-bottom: 1rem; padding: 1.1rem 1.4rem;
           border-radius: 1.4rem; background: rgba(36,85,214,0.08); color: #2455D6;
@@ -481,8 +385,6 @@ export default function BenefitsBento({ metier: key, onMetier: setKey }: { metie
           .bf-main, .bf-wide { grid-column: auto; }
           .bf-wide { display: flex; align-items: stretch; }
           .bf-card { padding: 1.25rem; }
-          .bf-trades { display: grid; grid-template-columns: 1fr 1fr; }
-          .bf-trade { justify-content: center; padding: .3rem .5rem; line-height: 1.2; }
           .bf-docs { grid-template-columns: minmax(0,1fr); }
           .bf-doc-b { margin-left: 1.5rem; }
           .bf-doc { box-shadow: 0 6px 16px -8px rgba(10,25,70,0.5); }

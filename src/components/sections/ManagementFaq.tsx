@@ -1,6 +1,6 @@
 import AnswerSection from "@/components/seo/AnswerSection";
 
-const answers = [
+export const answers = [
   {
     question: "Cirrion est-il seulement un logiciel de devis WhatsApp ?",
     answer: "Non. Cirrion réunit la gestion et la comptabilité de votre entreprise : devis, factures, paiements, relances et dépenses. WhatsApp est un moyen d’utiliser Cirrion depuis le terrain ; vous pouvez aussi travailler dans l’application web.",
@@ -19,12 +19,6 @@ const answers = [
   },
 ];
 
-export default function ManagementFaq({ showMore = false }: { showMore?: boolean }) {
-  return <AnswerSection title="Vos questions sur Cirrion" answers={answers}
-    links={showMore ? [
-      { href: "/gestion-comptabilite", label: "Gestion et comptabilité" },
-      { href: "/application", label: "L’application Cirrion" },
-      { href: "/entreprise-nettoyage", label: "Entreprises de services" },
-      { href: "/logiciel-devis", label: "Les usages par métier" },
-    ] : []} />;
+export default function ManagementFaq() {
+  return <AnswerSection title="Vos questions sur Cirrion" answers={answers} />;
 }

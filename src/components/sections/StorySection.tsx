@@ -1,13 +1,13 @@
 "use client";
+import ChoixMetier from "@/components/ui/ChoixMetier";
 import SectionTag from "@/components/ui/SectionTag";
 import { useRef, useState } from "react";
 import { motion, useScroll, useTransform, useMotionValueEvent } from "framer-motion";
 import {
-  BellRing, CalendarClock, Camera, ChevronDown, FileText, Landmark, Mic, PenLine, PhoneIncoming, QrCode, Receipt,
+  BellRing, CalendarClock, Camera, FileText, Landmark, Mic, PenLine, PhoneIncoming, QrCode, Receipt,
   ReceiptText, RefreshCw, TrendingUp, Truck, Wallet, type LucideIcon,
 } from "lucide-react";
 import { FRAMES } from "@/components/ui/storyFrames";
-import { METIERS } from "@/lib/bento-metiers";
 import { parcoursDe, type Vue } from "@/lib/parcours-metiers";
 
 const ICONS: Record<Vue, LucideIcon> = {
@@ -70,13 +70,7 @@ export default function StorySection({ metier, onMetier }: { metier: string; onM
           <SectionTag sombre>Comment ça marche</SectionTag>
           <h2 className="story-h2">{titre}</h2>
           <p className="story-sub">{sous}</p>
-          <label className="story-metier">
-            <span>Les étapes pour</span>
-            <i><select value={metier} onChange={(e) => onMetier(e.target.value)}>
-              {METIERS.map((m) => <option key={m.key} value={m.key}>{m.label}</option>)}
-            </select>
-            <ChevronDown size={17} aria-hidden /></i>
-          </label>
+          <ChoixMetier metier={metier} onMetier={onMetier} sombre />
         </motion.div>
 
         {/* Scene : les etapes a gauche, la vue qui change a droite */}
@@ -189,24 +183,6 @@ export default function StorySection({ metier, onMetier }: { metier: string; onM
           color: #FFFFFF; line-height: 1.15; letter-spacing: -.02em; text-wrap: balance;
         }
         .story-sub { max-width: 34rem; margin: .9rem auto 0; color: #C3D1F0; font-size: 1.02rem; line-height: 1.55; text-wrap: balance; }
-        .story-metier {
-          position: relative; display: inline-flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .4rem .6rem; margin-top: 1.4rem;
-          color: #C3D1F0; font-size: .94rem;
-        }
-        /* 16px au moins : en dessous, l'iPhone zoome au toucher. */
-        .story-metier select {
-          appearance: none; -webkit-appearance: none; cursor: pointer; min-height: 44px; max-width: 13.5rem;
-          padding: 0 2.5rem 0 1.1rem; border-radius: 999px; border: 1px solid rgba(143,176,255,0.45);
-          background: rgba(143,176,255,0.14); color: #FFFFFF; font: inherit; font-size: 16px; font-weight: 600;
-          text-overflow: ellipsis;
-        }
-        .story-metier select:hover { border-color: #8FB0FF; }
-        .story-metier select:focus-visible { outline: 3px solid rgba(143,176,255,0.6); outline-offset: 2px; }
-        .story-metier option { color: #1B2A4A; background: #FFFFFF; }
-        .story-metier span { white-space: nowrap; }
-        .story-metier i { position: relative; display: inline-flex; align-items: center; font-style: normal; }
-        .story-metier svg { position: absolute; right: .95rem; color: #FFFFFF; pointer-events: none; }
-
         .story-stage {
           display: grid;
           grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
