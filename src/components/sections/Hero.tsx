@@ -7,8 +7,9 @@ import HeroCloudscape from "@/components/ui/HeroCloudscape";
 // nuage du logo dans les lettres rondes. Reservee au grand titre.
 const titre = localFont({ src: "../../fonts/cirrion-titre.woff2", weight: "800", display: "swap" });
 
-// Haut de page : un titre, une phrase, deux boutons. Rien ne bouge et rien ne
-// suit la souris, les boutons changent seulement de couleur au survol.
+// Haut de page : un titre, une phrase, deux boutons. Rien ne suit la souris, les
+// boutons changent seulement de couleur au survol. Seule une lumiere lente
+// passe dans les points du nuage.
 const HERO_STYLES = `
 .hr {
   position: relative; overflow: hidden; min-height: min(92vh, 860px);
@@ -24,12 +25,28 @@ const HERO_STYLES = `
 }
 /* Le nuage du logo, en trame de points. */
 .hr-dots {
-  position: absolute; left: 50%; top: 50%; width: min(1020px, 120vw); aspect-ratio: 421 / 287;
-  transform: translate(-50%,-50%); pointer-events: none; opacity: .36;
   background: radial-gradient(circle, #2455D6 1.25px, transparent 1.6px) 0 0 / 7px 7px;
   -webkit-mask: url(/logo-cirrion.png) center / contain no-repeat;
   mask: url(/logo-cirrion.png) center / contain no-repeat;
 }
+.hr-cloud {
+  position: absolute; left: 50%; top: 50%; width: min(1020px, 120vw); aspect-ratio: 421 / 287;
+  transform: translate(-50%,-50%); pointer-events: none;
+}
+.hr-dots { position: absolute; inset: 0; opacity: .26; }
+/* La lumiere : trois zones fixes (gauche, milieu, droite) qui s'allument l'une
+   apres l'autre. Seule l'opacite est animee, rien n'est redessine. */
+.hr-glow {
+  position: absolute; inset: 0; opacity: 0; will-change: opacity;
+  background: radial-gradient(circle, #2455D6 1.45px, transparent 1.8px) 0 0 / 7px 7px;
+  -webkit-mask: url(/logo-cirrion.png) center / contain no-repeat, radial-gradient(ellipse 36% 80% at var(--x) 50%, #000 0%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask: url(/logo-cirrion.png) center / contain no-repeat, radial-gradient(ellipse 36% 80% at var(--x) 50%, #000 0%, transparent 100%);
+  mask-composite: intersect;
+  animation: hrGlow 15s ease-in-out infinite both;
+}
+@keyframes hrGlow { 0%, 66%, 100% { opacity: 0; } 33% { opacity: .62; } }
+@media (prefers-reduced-motion: reduce) { .hr-glow { animation: none; } }
 .hr-frame {
   position: absolute; top: 0; bottom: 0; left: 50%; width: min(1180px, calc(100% - 40px));
   transform: translateX(-50%); pointer-events: none;
@@ -79,7 +96,7 @@ const HERO_STYLES = `
 @media (max-width: 768px) {
   .hr { min-height: 0; padding-top: 6.6rem; padding-bottom: 3.5rem; }
   .hr-frame { display: none; }
-  .hr-dots { width: 150vw; top: 42%; }
+  .hr-cloud { width: 150vw; top: 42%; }
   .hr-h1 { font-size: clamp(2.4rem, 13vw, 4.6rem); }
   .hr-tag { min-height: 34px; padding-block: .3rem; font-size: .82rem; }
   .hr-tag { text-wrap: balance; }
@@ -95,7 +112,12 @@ export default function Hero() {
       <style>{HERO_STYLES}</style>
       <HeroCloudscape />
       <div className="hr-veil" aria-hidden />
-      <div className="hr-dots" aria-hidden />
+      <div className="hr-cloud" aria-hidden>
+        <div className="hr-dots" />
+        {["12%", "50%", "88%"].map((x, i) => (
+          <div key={x} className="hr-glow" style={{ ["--x" as string]: x, animationDelay: `${i * 5 - 5}s` }} />
+        ))}
+      </div>
       <div className="hr-frame" aria-hidden />
 
       <div className="hr-in">
