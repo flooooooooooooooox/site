@@ -1,6 +1,6 @@
 import localFont from "next/font/local";
 import Link from "next/link";
-import { ArrowRight, FileCheck2, Mic } from "lucide-react";
+import { ArrowRight, FileCheck2 } from "lucide-react";
 import HeroCloudscape from "@/components/ui/HeroCloudscape";
 
 // Police du mot "Cirrion" (Sora, licence OFL), avec les petites coupures du
@@ -85,15 +85,7 @@ const HERO_STYLES = `
 .hr-btn-main:hover { background: #1B45B4; border-color: #1B45B4; }
 .hr-btn-alt { background: #FFFFFF; color: #1B2A4A; border: 1px solid rgba(27,42,74,0.18); }
 .hr-btn-alt:hover { background: #EDF3FF; border-color: rgba(36,85,214,0.45); }
-.hr-voice {
-  display: inline-flex; align-items: center; gap: .5rem; min-height: 44px; margin-top: .9rem; padding: 0 1.1rem;
-  border-radius: 999px; background: rgba(248,251,255,0.9);
-  color: #2455D6; font-size: .94rem; text-decoration: none;
-}
-.hr-voice svg { flex-shrink: 0; }
-.hr-voice span { text-decoration: underline; text-decoration-color: rgba(36,85,214,0.35); text-underline-offset: 4px; }
-.hr-voice:hover span { text-decoration-color: #2455D6; }
-.hr-btn:focus-visible, .hr-voice:focus-visible { outline: 3px solid rgba(36,85,214,0.45); outline-offset: 3px; }
+.hr-btn:focus-visible { outline: 3px solid rgba(36,85,214,0.45); outline-offset: 3px; }
 
 @media (max-width: 768px) {
   .hr { min-height: 0; padding-top: 6.6rem; padding-bottom: 3.5rem; }
@@ -142,10 +134,6 @@ export default function Hero() {
             Réserver une démo
           </a>
         </div>
-
-        <Link href="/essai-devis-vocal" className="hr-voice">
-          <Mic size={17} aria-hidden /><span>Faites votre devis à la voix, gratuitement et sans inscription</span>
-        </Link>
       </div>
     </section>
   );

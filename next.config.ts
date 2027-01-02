@@ -5,6 +5,8 @@ const nextConfig: NextConfig = {
   outputFileTracingRoot: process.cwd(),
   async redirects() {
     return [
+      // L'essai du devis a la voix a ete retire du site.
+      { source: "/essai-devis-vocal", destination: "/devis", permanent: false },
       {
         source: "/ressources/pourquoi-jai-cree-cree",
         destination: "/ressources/pourquoi-jai-cree-cirrion",
