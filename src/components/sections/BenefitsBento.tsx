@@ -122,13 +122,13 @@ export default function BenefitsBento() {
           {/* 2 */}
           <article className="bf-card">
             <Head Icon={Bell} title="Relances automatiques">
-              Les factures impayées sont relancées toutes seules, au bon moment. Vous récupérez votre
-              argent sans courir après vos clients.
+              Devis pas encore signés et factures impayées sont relancés tout seuls, au bon moment.
+              Vous récupérez votre argent sans courir après vos clients.
             </Head>
             <div className="bf-art bf-stack" aria-hidden>
-              <p className="bf-row"><MessageSquare size={15} /><span>SMS envoyé</span><em>Auto</em></p>
-              <p className="bf-row"><Mail size={15} /><span>Gmail envoyé</span><em>Auto</em></p>
-              <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Facture payée</span></p>
+              <p className="bf-row"><MessageSquare size={15} /><span>Devis à signer</span><em>SMS</em></p>
+              <p className="bf-row"><Mail size={15} /><span>Facture impayée</span><em>Gmail</em></p>
+              <p className="bf-row bf-row-ok"><Check size={15} strokeWidth={3} /><span>Signé et payé</span></p>
             </div>
           </article>
 
@@ -173,7 +173,7 @@ export default function BenefitsBento() {
           <article className="bf-card bf-wide">
             <Head Icon={Wallet} title="Paie et DSN sans y penser">
               Les fiches de paie et les déclarations partent dans les temps. Et vous ne payez
-              plus <strong>30&nbsp;€ par fiche de paie</strong> : c&apos;est de l&apos;argent gagné chaque mois.
+              plus <strong>30&nbsp;€ par fiche de paie</strong>&nbsp;: c&apos;est de l&apos;argent gagné chaque mois.
             </Head>
             <div className="bf-art bf-pay" aria-hidden>
               <div className="bf-slip"><b>Par fiche de paie</b><s>30 €</s><span>Compris</span></div>
@@ -303,13 +303,13 @@ export default function BenefitsBento() {
         .bf-accounts span { padding: .28rem .55rem; border-radius: .5rem; background: #F1F5FE; font-size: .74rem; }
         .bf-accounts b { color: #2455D6; }
 
-        .bf-pay { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .7rem; align-items: center; }
+        .bf-pay { display: flex; flex-direction: column; gap: .45rem; }
         .bf-slip {
-          display: flex; flex-direction: column; gap: .2rem; padding: .85rem; border-radius: .8rem;
+          display: flex; align-items: center; gap: .6rem; padding: .7rem .8rem; border-radius: .8rem;
           background: #F5F8FF; border: 1px solid rgba(36,85,214,0.12);
         }
-        .bf-slip b { font-size: .74rem; font-weight: 600; color: rgba(var(--text-rgb),0.66); line-height: 1.3; }
-        .bf-slip s { font-size: 1rem; font-weight: 600; color: rgba(var(--text-rgb),0.6); text-decoration-color: #DC2626; text-decoration-thickness: 2px; }
+        .bf-slip b { flex: 1; min-width: 0; font-size: .74rem; font-weight: 600; color: rgba(var(--text-rgb),0.66); line-height: 1.3; }
+        .bf-slip s { white-space: nowrap; font-size: 1rem; font-weight: 600; color: rgba(var(--text-rgb),0.6); text-decoration-color: #DC2626; text-decoration-thickness: 2px; }
         .bf-slip span { font-family: var(--font-nunito); font-size: 1.15rem; font-weight: 800; color: #166534; }
         .bf-desc strong { font-weight: 700; color: var(--text); }
 
