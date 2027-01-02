@@ -74,8 +74,7 @@ export default function Home() {
             suivent le metier choisi. */}
         <ParcoursMetier />
 
-        {/* 3 — Le bandeau de confiance. Aucun filet ni aplat : le ciel de
-               fond doit rester une seule etendue, du haut au bas de la page. */}
+        {/* 3 — Les partenaires, en un bandeau qui defile */}
         <ProofSection />
 
         {/* 4 — Ce que ça couvre. La section porte desormais son propre ciel :
