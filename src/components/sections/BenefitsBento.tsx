@@ -98,11 +98,17 @@ export default function BenefitsBento() {
           {/* 1 — la grande carte */}
           <article className="bf-card bf-main">
             <Head Icon={FileText} title="Devis et factures en quelques minutes">
-              Votre client demande {t.ask}, le devis part, et la facture suit quand le travail est fait.
-              Fini les soirées à rattraper la paperasse.
+              Votre client demande {t.ask} : <strong>l&apos;aide au chiffrage</strong> vous guide pour
+              fixer le bon prix, au marché actuel. Le devis part, la facture suit quand le travail est
+              fait, et fini les soirées à rattraper la paperasse.
             </Head>
             <div key={key} className="bf-art bf-docs" aria-hidden>
               <p className="bf-bubble">{t.message}</p>
+              <div className="bf-price">
+                <p><b>Aide au chiffrage</b><span>Prix du marché actuel</span></p>
+                <div className="bf-gauge"><i /><em>Votre prix</em></div>
+                <p className="bf-scale"><span>Trop bas</span><span>Bon prix</span><span>Trop haut</span></p>
+              </div>
               <div className="bf-doc">
                 <div className="bf-doc-top"><b>Devis</b><span className="bf-ok"><Check size={12} strokeWidth={3} />Signé</span></div>
                 <p className="bf-doc-job">{t.job}</p>
@@ -261,6 +267,25 @@ export default function BenefitsBento() {
           grid-column: 1 / -1; justify-self: start; max-width: 22rem; padding: .7rem .95rem;
           border-radius: 1rem 1rem 1rem .25rem; background: #DDF7E3; color: #14351F; font-size: .86rem; line-height: 1.4;
         }
+        .bf-price {
+          grid-column: 1 / -1; padding: .9rem 1rem; border-radius: .9rem; color: #FFFFFF;
+          background: rgba(255,255,255,0.12); border: 1px solid rgba(255,255,255,0.22);
+        }
+        .bf-price p { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .1rem .6rem; }
+        .bf-price p:first-child span { color: rgba(255,255,255,0.85); }
+        .bf-gauge { position: relative; height: 8px; margin: 2.3rem 0 .5rem; border-radius: 4px; background: rgba(255,255,255,0.25); }
+        .bf-gauge i { position: absolute; left: 33%; right: 33%; top: 0; bottom: 0; border-radius: 4px; background: #86EFAC; }
+        .bf-gauge em {
+          position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); white-space: nowrap;
+          padding: .2rem .6rem; border-radius: 999px; background: #FFFFFF; color: #17337C;
+          font-style: normal; font-size: .76rem; font-weight: 700;
+        }
+        .bf-gauge em::after {
+          content: ""; position: absolute; left: 50%; top: calc(100% + 3px); width: 14px; height: 14px;
+          transform: translateX(-50%); border-radius: 50%; background: #FFFFFF; border: 3px solid #17337C;
+        }
+        .bf-price .bf-scale { font-size: .74rem; color: rgba(255,255,255,0.85); }
+        .bf-main .bf-desc strong { color: #FFFFFF; }
         .bf-doc { background: #FFFFFF; border-radius: .9rem; padding: .95rem; min-width: 0; }
         .bf-doc-top { display: flex; align-items: center; justify-content: space-between; gap: .4rem; }
         .bf-doc-top b { font-size: .95rem; }
