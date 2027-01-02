@@ -1,6 +1,11 @@
+import localFont from "next/font/local";
 import Link from "next/link";
 import { ArrowRight, FileCheck2, Mic } from "lucide-react";
 import HeroCloudscape from "@/components/ui/HeroCloudscape";
+
+// Police du mot "Cirrion" (Sora, licence OFL), avec les petites coupures du
+// nuage du logo dans les lettres rondes. Reservee au grand titre.
+const titre = localFont({ src: "../../fonts/cirrion-titre.woff2", weight: "800", display: "swap" });
 
 // Haut de page : un titre, une phrase, deux boutons. Rien ne bouge et rien ne
 // suit la souris, les boutons changent seulement de couleur au survol.
@@ -45,12 +50,12 @@ const HERO_STYLES = `
   background: linear-gradient(90deg, #A9BDF3 0 33.33%, #FFFFFF 33.33% 66.66%, #F7B1B4 66.66% 100%);
 }
 .hr-h1 {
-  font-family: var(--font-nunito); font-weight: 800; color: #1B2A4A;
-  font-size: clamp(3rem, 5.7vw, 4.9rem); line-height: 1.06; letter-spacing: -.035em; text-wrap: balance;
+  font-weight: 800; color: #1B2A4A;
+  font-size: clamp(3rem, 6.6vw, 5.9rem); line-height: 1.06; letter-spacing: -.025em; text-wrap: balance;
 }
 .hr-h1 span { display: block; color: #2455D6; }
-.hr-p { max-width: 43rem; margin: clamp(1.2rem,2.6vh,1.6rem) auto 0; color: #42527A; font-size: clamp(1.02rem,1.3vw,1.16rem); line-height: 1.6; text-wrap: pretty; }
-.hr-p span { display: block; }
+.hr-p { max-width: 43rem; margin: clamp(1.2rem,2.6vh,1.6rem) auto 0; color: #42527A; font-size: clamp(1.02rem,1.3vw,1.16rem); line-height: 1.6; text-wrap: balance; }
+.hr-p span { display: block; text-wrap: balance; }
 .hr-cta { display: flex; flex-wrap: wrap; justify-content: center; gap: .8rem; margin-top: clamp(1.6rem,3.6vh,2.2rem); }
 .hr-btn {
   display: inline-flex; align-items: center; justify-content: center; gap: .6rem; min-height: 52px; padding: 0 1.6rem;
@@ -75,7 +80,7 @@ const HERO_STYLES = `
   .hr { min-height: 0; padding-top: 6.6rem; padding-bottom: 3.5rem; }
   .hr-frame { display: none; }
   .hr-dots { width: 150vw; top: 42%; }
-  .hr-h1 { font-size: clamp(2.2rem, 11.4vw, 4rem); }
+  .hr-h1 { font-size: clamp(2.4rem, 13vw, 4.6rem); }
   .hr-tag { min-height: 34px; padding-block: .3rem; font-size: .82rem; }
   .hr-tag { text-wrap: balance; }
   .hr-btn { width: 100%; max-width: 24rem; }
@@ -99,10 +104,10 @@ export default function Hero() {
           <span className="hr-tag"><FileCheck2 size={17} aria-hidden />Prêt pour la facture électronique 2027</span>
         </div>
 
-        <h1 className="hr-h1">Vos devis et vos factures <span>se font sans vous.</span></h1>
+        <h1 className={`hr-h1 ${titre.className}`}>Toute votre paperasse <span>se fait sans vous.</span></h1>
 
         <p className="hr-p">
-          Cirrion prépare vos devis, vos factures, vos relances, le pointage et la paie. <span>Vous, vous faites votre métier.</span>
+          Devis, factures, relances, pointage, paie et TVA. <span>Vous gardez un œil dessus, Cirrion prépare le reste.</span>
         </p>
 
         <div className="hr-cta">
