@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
 import Navbar from "@/components/layout/Navbar";
-import ClientCursor from "@/components/layout/ClientCursor";
 import IntroLoader from "@/components/layout/IntroLoader";
 import FloatingCtaMobile from "@/components/layout/FloatingCtaMobile";
 import SectionsBackdrop from "@/components/sections/SectionsBackdrop";
@@ -43,7 +42,6 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <JsonLd data={identityGraph} />
         <IntroLoader />
         <SectionsBackdrop />
-        <ClientCursor />
         <div className="grain" aria-hidden />
         <Navbar />
         {children}

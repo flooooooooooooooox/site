@@ -20,7 +20,7 @@ const HERO_STYLES = `
 .hr-veil {
   position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(180deg, rgba(239,244,254,0) 72%, #EFF4FE 100%),
+    linear-gradient(180deg, rgba(236,241,253,0) 66%, #ECF1FD 100%),
     radial-gradient(ellipse 74% 78% at 50% 50%, rgba(247,250,255,0.97) 0%, rgba(247,250,255,0.93) 55%, rgba(247,250,255,0.5) 100%);
 }
 /* Le nuage du logo, en trame de points. */
@@ -47,11 +47,6 @@ const HERO_STYLES = `
 }
 @keyframes hrGlow { 0%, 66%, 100% { opacity: 0; } 33% { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .hr-glow { animation: none; } }
-.hr-frame {
-  position: absolute; top: 0; bottom: 0; left: 50%; width: min(1180px, calc(100% - 40px));
-  transform: translateX(-50%); pointer-events: none;
-  border: solid rgba(36,85,214,0.13); border-width: 0 1px;
-}
 .hr-in {
   background: radial-gradient(ellipse 50% 50% at 50% 58%, rgba(248,251,255,0.88) 0%, rgba(248,251,255,0.7) 60%, rgba(248,251,255,0) 100%);
   position: relative; width: 100%; max-width: 1120px; text-align: center; }
@@ -89,7 +84,6 @@ const HERO_STYLES = `
 
 @media (max-width: 768px) {
   .hr { min-height: 0; padding-top: 6.6rem; padding-bottom: 3.5rem; }
-  .hr-frame { display: none; }
   .hr-cloud { width: 150vw; top: 42%; }
   .hr-h1 { font-size: clamp(2.4rem, 13vw, 4.6rem); }
   .hr-tag { min-height: 34px; padding-block: .3rem; font-size: .82rem; }
@@ -112,7 +106,6 @@ export default function Hero() {
           <div key={x} className="hr-glow" style={{ ["--x" as string]: x, animationDelay: `${i * 4 - 4}s` }} />
         ))}
       </div>
-      <div className="hr-frame" aria-hidden />
 
       <div className="hr-in">
         <div className="hr-tags">
